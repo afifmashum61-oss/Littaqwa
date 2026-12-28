@@ -973,6 +973,11 @@ a {
   box-shadow: 0 3px 8px rgba(34, 124, 66, 0.25);
 }
 
+.status-badge-next {
+  background: linear-gradient(180deg, #d7ac3b 0%, #b88a19 100%);
+  box-shadow: 0 3px 8px rgba(184, 138, 25, 0.25);
+}
+
 .mosque-silhouette {
   position: absolute;
   left: 0;

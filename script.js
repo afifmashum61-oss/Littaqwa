@@ -230,11 +230,11 @@ const KEUANGAN_DATA = {
 };
 
 const IMAM_DATA = [
-  { waktu: 'Subuh', jam: '04:37 WIB', imam: 'Drs. Lukman Hakim, M.Pd.I', muadzin: 'Sdr. Misbah', status: 'Selesai' },
-  { waktu: 'Dzuhur', jam: '11:52 WIB', imam: "Afif Ma'shum, M.Pd", muadzin: 'Sdr. Rudi', status: 'Berlangsung' },
-  { waktu: 'Ashar', jam: '15:14 WIB', imam: "Afif Ma'shum, M.Pd", muadzin: 'Sdr. Azharul Habib', status: 'Mendatang' },
-  { waktu: 'Maghrib', jam: '17:50 WIB', imam: 'Ali Imron, M.Pd.I', muadzin: 'Sdr. Sa’ad Azmi', status: 'Mendatang' },
-  { waktu: 'Isya', jam: '19:03 WIB', imam: 'H. Adib Zamroni, M.Pd.I', muadzin: 'Sdr. Ahmad Said Riadi', status: 'Mendatang' }
+  { key: 'subuh', waktu: 'Subuh', jam: '03:52 WIB', imam: 'Drs. Lukman Hakim, M.Pd.I', muadzin: 'Sdr. Misbah', status: 'Mendatang' },
+  { key: 'dzuhur', waktu: 'Dzuhur', jam: '11:36 WIB', imam: "Afif Ma'shum, M.Pd", muadzin: 'Sdr. Rudi', status: 'Mendatang' },
+  { key: 'ashar', waktu: 'Ashar', jam: '15:02 WIB', imam: "Afif Ma'shum, M.Pd", muadzin: 'Sdr. Azharul Habib', status: 'Mendatang' },
+  { key: 'maghrib', waktu: 'Maghrib', jam: '17:53 WIB', imam: 'Ali Imron, M.Pd.I', muadzin: 'Sdr. Sa’ad Azmi', status: 'Mendatang' },
+  { key: 'isya', waktu: 'Isya', jam: '19:08 WIB', imam: 'H. Adib Zamroni, M.Pd.I', muadzin: 'Sdr. Ahmad Said Riadi', status: 'Mendatang' }
 ];
 
 const KHOTIB_DATA = [
@@ -410,8 +410,205 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // --- Live Prayer Schedule for Kab. Jombang (Kemenag RI, ID 1608) ---
+  const PRAYER_KEYS = ['subuh', 'dzuhur', 'ashar', 'maghrib', 'isya'];
+  const CHECK_ICON_HTML =
+    '<span class="status-check" title="Telah dilaksanakan" aria-label="Selesai"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 8.2 3 3 6-6.2"/></svg></span>';
+
+  let currentPrayerDateKey = '';
+  let livePrayerTimes = {
+    subuh: '03:52',
+    dzuhur: '11:36',
+    ashar: '15:02',
+    maghrib: '17:53',
+    isya: '19:08'
+  };
+
+  function pad2(n) {
+    return String(n).padStart(2, '0');
+  }
+
+  function getDateKey(date = new Date()) {
+    return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
+  }
+
+  function parseHHMM(str) {
+    const clean = String(str || '').replace(/[^\d:]/g, '');
+    const [h, m] = clean.split(':').map(Number);
+    if (Number.isNaN(h) || Number.isNaN(m)) return 0;
+    return h * 60 + m;
+  }
+
+  function computePrayerStatuses(now = new Date()) {
+    const nowMinutes = now.getHours() * 60 + now.getMinutes();
+    const minutesMap = PRAYER_KEYS.map((key) => ({ key, mins: parseHHMM(livePrayerTimes[key]) }));
+
+    let activeIndex = -1;
+    for (let i = 0; i < minutesMap.length; i += 1) {
+      if (nowMinutes >= minutesMap[i].mins) {
+        activeIndex = i;
+      }
+    }
+
+    const statuses = {};
+    minutesMap.forEach((item, idx) => {
+      if (activeIndex === -1) {
+        // Before Subuh (early morning)
+        statuses[item.key] = idx === 0 ? 'Berikutnya' : 'Mendatang';
+      } else if (idx < activeIndex) {
+        statuses[item.key] = 'Selesai';
+      } else if (idx === activeIndex) {
+        statuses[item.key] = 'Berlangsung';
+      } else {
+        statuses[item.key] = 'Mendatang';
+      }
+    });
+    return statuses;
+  }
+
+  function renderPrayerSchedule() {
+    const statuses = computePrayerStatuses(new Date());
+
+    // Update Home card (#prayerList)
+    PRAYER_KEYS.forEach((key) => {
+      const timeText = livePrayerTimes[key] || '--:--';
+      const status = statuses[key];
+
+      const row = document.querySelector(`#prayerList [data-prayer-key="${key}"]`);
+      const timeEl = document.querySelector(`#prayerList [data-prayer-time="${key}"]`);
+      const statusEl = document.querySelector(`#prayerList [data-prayer-status="${key}"]`);
+
+      if (timeEl) timeEl.textContent = timeText;
+      if (row) {
+        row.classList.toggle('is-active', status === 'Berlangsung' || status === 'Berikutnya');
+      }
+      if (statusEl) {
+        if (status === 'Selesai') {
+          statusEl.innerHTML = CHECK_ICON_HTML;
+        } else if (status === 'Berlangsung') {
+          statusEl.innerHTML = '<span class="status-badge">Berlangsung</span>';
+        } else if (status === 'Berikutnya') {
+          statusEl.innerHTML = '<span class="status-badge status-badge-next">Berikutnya</span>';
+        } else {
+          statusEl.innerHTML = '';
+        }
+      }
+    });
+
+    // Keep IMAM_DATA synchronized for the #imam subpage
+    IMAM_DATA.forEach((item) => {
+      if (item.key && livePrayerTimes[item.key]) {
+        item.jam = `${livePrayerTimes[item.key]} WIB`;
+        item.status = statuses[item.key];
+      }
+    });
+
+    // Live-refresh #imam table if currently open
+    if (!pageView.hidden && window.location.hash === '#imam') {
+      const tbody = pageView.querySelector('.sk-table tbody');
+      if (tbody) {
+        tbody.innerHTML = buildImamRowsHtml();
+      }
+    }
+  }
+
+  async function syncJombangPrayerTimes(force = false) {
+    const now = new Date();
+    const dateKey = getDateKey(now);
+    if (!force && currentPrayerDateKey === dateKey) {
+      renderPrayerSchedule();
+      return;
+    }
+
+    const cacheKey = `littaqwa_sholat_jombang_${dateKey}`;
+    try {
+      const cached = window.localStorage.getItem(cacheKey);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (parsed && parsed.subuh && parsed.isya) {
+          livePrayerTimes = parsed;
+          currentPrayerDateKey = dateKey;
+          renderPrayerSchedule();
+          return;
+        }
+      }
+    } catch (_) {
+      // Ignore storage errors
+    }
+
+    const yyyy = now.getFullYear();
+    const mm = pad2(now.getMonth() + 1);
+    const dd = pad2(now.getDate());
+
+    // Primary: MyQuran Kemenag RI API (ID 1608 = Kab. Jombang)
+    try {
+      const res = await fetch(`https://api.myquran.com/v2/sholat/jadwal/1608/${yyyy}/${mm}/${dd}`);
+      if (res.ok) {
+        const json = await res.json();
+        const j = json && json.data && json.data.jadwal;
+        if (j && j.subuh && j.dzuhur && j.ashar && j.maghrib && j.isya) {
+          livePrayerTimes = {
+            subuh: j.subuh,
+            dzuhur: j.dzuhur,
+            ashar: j.ashar,
+            maghrib: j.maghrib,
+            isya: j.isya
+          };
+          currentPrayerDateKey = dateKey;
+          try {
+            window.localStorage.setItem(cacheKey, JSON.stringify(livePrayerTimes));
+          } catch (_) {
+            // Ignore storage errors
+          }
+          renderPrayerSchedule();
+          return;
+        }
+      }
+    } catch (_) {
+      // Fallback to Aladhan API below
+    }
+
+    // Fallback: Aladhan API (Method 20 = Kemenag RI, coordinates of Plandi, Jombang)
+    try {
+      const res = await fetch(
+        `https://api.aladhan.com/v1/timings/${dd}-${mm}-${yyyy}?latitude=-7.5567&longitude=112.2381&method=20`
+      );
+      if (res.ok) {
+        const json = await res.json();
+        const t = json && json.data && json.data.timings;
+        if (t && t.Fajr && t.Dhuhr && t.Asr && t.Maghrib && t.Isha) {
+          livePrayerTimes = {
+            subuh: String(t.Fajr).slice(0, 5),
+            dzuhur: String(t.Dhuhr).slice(0, 5),
+            ashar: String(t.Asr).slice(0, 5),
+            maghrib: String(t.Maghrib).slice(0, 5),
+            isya: String(t.Isha).slice(0, 5)
+          };
+          currentPrayerDateKey = dateKey;
+          try {
+            window.localStorage.setItem(cacheKey, JSON.stringify(livePrayerTimes));
+          } catch (_) {
+            // Ignore storage errors
+          }
+          renderPrayerSchedule();
+          return;
+        }
+      }
+    } catch (_) {
+      // Keep default Jombang times when offline
+    }
+
+    renderPrayerSchedule();
+  }
+
   updateLiveDates();
-  window.setInterval(updateLiveDates, 60000);
+  renderPrayerSchedule();
+  syncJombangPrayerTimes(true);
+
+  window.setInterval(() => {
+    updateLiveDates();
+    syncJombangPrayerTimes(false);
+  }, 30000);
 
   // --- Carousel state for Kegiatan Terdekat on Home ---
   let currentSlide = 0;
@@ -1055,8 +1252,8 @@ document.addEventListener('DOMContentLoaded', () => {
     `;
   }
 
-  function buildImamPage() {
-    const rowsHtml = IMAM_DATA.map((row) => {
+  function buildImamRowsHtml() {
+    return IMAM_DATA.map((row) => {
       const badgeClass =
         row.status === 'Berlangsung'
           ? 'status-pill-active'
@@ -1064,7 +1261,7 @@ document.addEventListener('DOMContentLoaded', () => {
           ? 'status-pill-done'
           : 'status-pill-next';
       return `
-        <tr class="${row.status === 'Berlangsung' ? 'row-highlight' : ''}">
+        <tr class="${row.status === 'Berlangsung' || row.status === 'Berikutnya' ? 'row-highlight' : ''}">
           <td class="col-bold">${row.waktu}</td>
           <td class="col-bold">${row.jam}</td>
           <td>${row.imam}</td>
@@ -1073,6 +1270,10 @@ document.addEventListener('DOMContentLoaded', () => {
         </tr>
       `;
     }).join('');
+  }
+
+  function buildImamPage() {
+    const rowsHtml = buildImamRowsHtml();
 
     return `
       <div class="page-panel">
@@ -1081,7 +1282,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <h3>Jadwal Sholat &amp; Petugas Imam Rawatib</h3>
             <p class="panel-sub"><span data-live-date>${formatIndonesianDate(new Date())}</span> &middot; Masjid Littaqwa, Plandi - Jombang</p>
           </div>
-          <span class="org-pill-gold">Waktu Sholat Jombang</span>
+          <span class="org-pill-gold">Waktu Sholat Kab. Jombang (Kemenag)</span>
         </div>
         <div class="sk-table-wrap">
           <table class="sk-table">
