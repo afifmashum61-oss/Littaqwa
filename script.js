@@ -1622,16 +1622,28 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // Search bar -> navigate directly into in-page Search Results view
-  const searchForm = document.getElementById('searchForm');
-  const searchInput = document.getElementById('searchInput');
-  if (searchForm && searchInput) {
-    searchForm.addEventListener('submit', (e) => {
+  function bindSearchForm(formId, inputId) {
+    const form = document.getElementById(formId);
+    const input = document.getElementById(inputId);
+    if (!form || !input) return;
+    form.addEventListener('submit', (e) => {
       e.preventDefault();
-      const query = searchInput.value.trim();
+      const query = input.value.trim();
       if (!query) return;
       navigateTo('pencarian', { query });
     });
   }
+
+  bindSearchForm('searchForm', 'searchInput');
+  bindSearchForm('mobileSearchForm', 'mobileSearchInput');
+
+  // Close mobile menu when clicking outside navbar
+  document.addEventListener('click', (e) => {
+    if (!navLinks || !navLinks.classList.contains('is-open')) return;
+    if (!e.target.closest('.navbar')) {
+      closeMenus();
+    }
+  });
 
   // Browser Back / Forward hash routing support
   function syncFromHash(instant = false) {
