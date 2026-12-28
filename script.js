@@ -1810,6 +1810,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     bindSubpageInteractions();
+    const activeTab = pageView.querySelector('.subpage-tab.active');
+    if (activeTab && typeof activeTab.scrollIntoView === 'function') {
+      window.requestAnimationFrame(() => {
+        activeTab.scrollIntoView({ behavior: 'auto', inline: 'center', block: 'nearest' });
+      });
+    }
     applyReveal(
       pageView,
       '.page-panel, .page-photo-card, .kpi-card, .activity-card, .doc-card, .announcement-full-card, .featured-event-card, .history-chapter, .org-node, .search-card',
