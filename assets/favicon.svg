@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Crisp circular badge so the mosque logo stands out sharply on both dark & light browser tabs -->
+  <circle cx="32" cy="32" r="30" fill="#ffffff" stroke="#0d4a2b" stroke-width="3"/>
+  <!-- Crescent at peak -->
+  <path d="M32 6.8C30.4 7.4 29.7 9 30.4 10.5C30.9 11.6 32.2 12.1 33.4 11.8C32.3 11.5 31.7 10.5 32 9.4C32.2 8.5 32.9 7.9 33.7 7.8C33.2 7.2 32.6 6.8 32 6.8Z" fill="#0f4e2d"/>
+  <!-- Outer pointed arch frame -->
+  <path d="M32 12.2C22.4 16.8 14.2 22.6 14.2 32.2V45.6H18.4V32.6C18.4 24.8 24.8 19.7 32 16.2C39.2 19.7 45.6 24.8 45.6 32.6V45.6H49.8V32.2C49.8 22.6 41.6 16.8 32 12.2Z" fill="#5e6e67"/>
+  <path d="M32 16.2C24.8 19.7 18.4 24.8 18.4 32.6V44.8H45.6V32.6C45.6 24.8 39.2 19.7 32 16.2Z" fill="#eef3f0"/>
+  <!-- Inner dome -->
+  <path d="M32 23.6C27.4 26.5 21.6 30.8 21.6 37.8V43.8H42.4V37.8C42.4 30.8 36.6 26.5 32 23.6Z" fill="#708078"/>
+  <!-- Open Al-Quran Book in Foreground -->
+  <path d="M32 43.2C27.4 39.1 19.2 37.5 11.2 39.3L8 48.8C16.2 46.8 25.1 48.2 32 52.8C38.9 48.2 47.8 46.8 56 48.8L52.8 39.3C44.8 37.5 36.6 39.1 32 43.2Z" fill="#ffffff" stroke="#0d4a2b" stroke-width="1.8" stroke-linejoin="round"/>
+  <path d="M32 43.2V52.8" stroke="#0d4a2b" stroke-width="1.6"/>
+  <!-- Gold & Green book base curve -->
+  <path d="M7.6 49.4C15.8 47.6 25 49.1 32 53.8C39 49.1 48.2 47.6 56.4 49.4L57.4 52.6C48.8 50.7 39.6 52.1 32 56.6C24.4 52.1 15.2 50.7 6.6 52.6L7.6 49.4Z" fill="#0d4a2b"/>
+  <path d="M10.4 48.1C17.8 46.6 25.8 48 32 52.2C38.2 48 46.2 46.6 53.6 48.1" stroke="#cfa12d" stroke-width="2.1" stroke-linecap="round"/>
+</svg>

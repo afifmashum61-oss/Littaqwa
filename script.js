@@ -1457,7 +1457,7 @@ document.addEventListener('DOMContentLoaded', () => {
       pageView.hidden = true;
       homeView.hidden = false;
       setActiveNavGroup('beranda');
-      document.title = 'Masjid Littaqwa, Plandi - Jombang | Masjid Makmur, Umat Sejahtera';
+      document.title = 'Masjid Littaqwa Plandi';
       if (!options.fromHash && window.location.hash !== '#beranda') {
         window.history.pushState(null, '', '#beranda');
       }
@@ -1551,7 +1551,7 @@ document.addEventListener('DOMContentLoaded', () => {
     homeView.hidden = true;
     pageView.hidden = false;
     setActiveNavGroup(meta.navGroup);
-    document.title = `${meta.title} | Masjid Littaqwa, Plandi - Jombang`;
+    document.title = `${meta.title} | Masjid Littaqwa Plandi`;
 
     if (!options.fromHash) {
       const targetHash = pageKey === 'pencarian' ? '#pencarian' : `#${pageKey}`;
