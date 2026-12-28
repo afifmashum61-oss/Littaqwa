@@ -1393,6 +1393,51 @@ document.addEventListener('DOMContentLoaded', () => {
     `;
   }
 
+  // --- Lightweight Scroll-Reveal Observer ---
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let revealObserver = null;
+
+  if (!prefersReducedMotion && 'IntersectionObserver' in window) {
+    revealObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            revealObserver.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
+    );
+  }
+
+  function applyReveal(rootEl, selector, maxStagger = 6) {
+    if (!rootEl) return;
+    const nodes = Array.from(rootEl.querySelectorAll(selector));
+    nodes.forEach((node, idx) => {
+      if (prefersReducedMotion || !revealObserver) {
+        node.classList.remove('reveal-item');
+        return;
+      }
+      node.classList.add('reveal-item');
+      node.style.setProperty('--reveal-delay', `${Math.min(idx, maxStagger) * 65}ms`);
+      revealObserver.observe(node);
+    });
+  }
+
+  // Apply staggered reveal to home dashboard cards
+  applyReveal(homeView, '.dashboard-grid > .card', 3);
+
+  // Subtle navbar shadow elevation on scroll
+  const siteHeader = document.querySelector('.site-header');
+  if (siteHeader) {
+    const onScroll = () => {
+      siteHeader.classList.toggle('is-scrolled', window.scrollY > 12);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+
   // --- Navigation Router ---
   function setActiveNavGroup(group) {
     document.querySelectorAll('.nav-links [data-nav-group]').forEach((el) => {
@@ -1402,7 +1447,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function closeMenus() {
     if (navLinks) navLinks.classList.remove('is-open');
-    if (mobileMenuBtn) mobileMenuBtn.setAttribute('aria-expanded', 'false');
+    if (mobileMenuBtn) {
+      mobileMenuBtn.classList.remove('is-active');
+      mobileMenuBtn.setAttribute('aria-expanded', 'false');
+    }
     document.querySelectorAll('.has-dropdown.open').forEach((d) => {
       d.classList.remove('open');
       const btn = d.querySelector('button');
@@ -1561,6 +1609,11 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     bindSubpageInteractions();
+    applyReveal(
+      pageView,
+      '.page-panel, .page-photo-card, .kpi-card, .activity-card, .doc-card, .announcement-full-card, .featured-event-card, .history-chapter, .org-node, .search-card',
+      6
+    );
     window.scrollTo({ top: 0, behavior: options.instant ? 'auto' : 'smooth' });
   }
 
@@ -1608,6 +1661,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (mobileMenuBtn && navLinks) {
     mobileMenuBtn.addEventListener('click', () => {
       const open = navLinks.classList.toggle('is-open');
+      mobileMenuBtn.classList.toggle('is-active', open);
       mobileMenuBtn.setAttribute('aria-expanded', String(open));
     });
   }
