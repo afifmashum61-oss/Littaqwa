@@ -599,41 +599,35 @@
     }
 
     if (sectionId === 'khotib') {
-      const rows = data.khotib
+      const kh = data.khotib;
+      const officerFields = (kh.petugas || [])
         .map(
-          (r, i) => `
-          <tr>
-            <td class="col-bold">${esc(r.tgl)}</td>
-            <td>${esc(r.khotib)}</td>
-            <td>${esc(r.bilal)}</td>
-            <td>${esc(r.tema)}</td>
-            <td class="col-center"><button type="button" class="btn-admin-sm is-danger" data-del-khotib="${i}">Hapus</button></td>
-          </tr>
+          (p, idx) => `
+          <div class="admin-grid-4 admin-subbox">
+            <div class="admin-field"><label>No. ${p.no} · Khotib / Imam</label><input name="kh_khotib_${idx}" value="${esc(p.khotib)}" required /></div>
+            <div class="admin-field"><label>Bilal</label><input name="kh_bilal_${idx}" value="${esc(p.bilal)}" required /></div>
+            <div class="admin-field"><label>Muadzin</label><input name="kh_muadzin_${idx}" value="${esc(p.muadzin || '')}" placeholder="(Opsional)" /></div>
+            <div class="admin-field"><label>Pasaran / Ket.</label><input name="kh_ket_${idx}" value="${esc(p.ket || '')}" /></div>
+          </div>
         `
         )
         .join('');
       return `
         <div class="admin-section-head">
-          <div><h2>Kelola Jadwal Khotib &amp; Bilal Jumat</h2><p>Tambah atau hapus daftar petugas Sholat Jumat.</p></div>
+          <div>
+            <h2>Kelola Imam, Khatib, Bilal &amp; Muadzin Sholat Jum&rsquo;at</h2>
+            <p>Ubah nama petugas nomor 1&ndash;10 atau catatan kontak di bawah; jadwal 12 bulan otomatis mengikuti dan tersimpan ke Firebase.</p>
+          </div>
         </div>
-        <form class="admin-card-panel admin-form-grid" id="formKhotib">
-          <h3>Tambah Jadwal Jumat</h3>
+        <form class="admin-card-panel admin-form-grid" id="formKhotibOfficers">
           <div class="admin-grid-2">
-            <div class="admin-field"><label>Tanggal Jumat</label><input name="tgl" required placeholder="27 Februari 2026" /></div>
-            <div class="admin-field"><label>Khotib</label><input name="khotib" required placeholder="Nama Khotib" /></div>
+            <div class="admin-field"><label>Tahun Jadwal</label><input name="tahun" value="${esc(kh.tahun || '2026')}" required /></div>
+            <div class="admin-field"><label>Catatan / Kontak Ketua Takmir</label><input name="catatan" value="${esc(kh.catatan || '')}" required /></div>
           </div>
-          <div class="admin-grid-2">
-            <div class="admin-field"><label>Bilal</label><input name="bilal" required placeholder="Nama Bilal" /></div>
-            <div class="admin-field"><label>Tema Khutbah</label><input name="tema" required placeholder="Tema khutbah Jumat..." /></div>
-          </div>
-          <div class="admin-btn-row"><button type="submit" class="btn-admin-primary">+ Tambah Jadwal Khotib</button></div>
+          <h3>Daftar 10 Petugas Sholat Jum&rsquo;at</h3>
+          ${officerFields}
+          <div class="admin-btn-row"><button type="submit" class="btn-admin-primary">Simpan Daftar Petugas Jum&rsquo;at</button></div>
         </form>
-        <div class="sk-table-wrap">
-          <table class="sk-table">
-            <thead><tr><th>TANGGAL</th><th>KHOTIB</th><th>BILAL</th><th>TEMA</th><th class="col-center">AKSI</th></tr></thead>
-            <tbody>${rows}</tbody>
-          </table>
-        </div>
       `;
     }
 
@@ -1300,29 +1294,30 @@
       });
     }
 
-    // Khotib events
-    const formKhotib = container.querySelector('#formKhotib');
-    if (formKhotib) {
-      formKhotib.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const fd = new FormData(formKhotib);
+    // Khotib & Bilal 10-officer schedule (with live auto-save!)
+    const formKhotibOfficers = container.querySelector('#formKhotibOfficers');
+    if (formKhotibOfficers) {
+      const buildKhotibData = () => {
+        const fd = new FormData(formKhotibOfficers);
         const next = cms.deepClone(cms.getData());
-        next.khotib.push({
-          tgl: String(fd.get('tgl')).trim(),
-          khotib: String(fd.get('khotib')).trim(),
-          bilal: String(fd.get('bilal')).trim(),
-          tema: String(fd.get('tema')).trim()
-        });
-        await saveAndRefresh(next, container, navigateFn, 'Jadwal Khotib & Bilal berhasil ditambahkan!');
+        next.khotib.tahun = String(fd.get('tahun') || '2026').trim();
+        next.khotib.catatan = String(fd.get('catatan') || '').trim();
+        next.khotib.petugas = (next.khotib.petugas || []).map((p, idx) => ({
+          no: p.no,
+          khotib: String(fd.get(`kh_khotib_${idx}`) || p.khotib).trim(),
+          bilal: String(fd.get(`kh_bilal_${idx}`) || p.bilal).trim(),
+          muadzin: String(fd.get(`kh_muadzin_${idx}`) || '').trim(),
+          ket: String(fd.get(`kh_ket_${idx}`) || '').trim()
+        }));
+        return next;
+      };
+      attachAutoSave(formKhotibOfficers, buildKhotibData);
+      formKhotibOfficers.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        window.clearTimeout(autoSaveTimer);
+        await saveAndRefresh(buildKhotibData(), container, navigateFn, 'Daftar Petugas Sholat Jum’at berhasil disimpan!');
       });
     }
-    container.querySelectorAll('[data-del-khotib]').forEach((btn) => {
-      btn.addEventListener('click', async () => {
-        const next = cms.deepClone(cms.getData());
-        next.khotib.splice(Number(btn.dataset.delKhotib), 1);
-        await saveAndRefresh(next, container, navigateFn, 'Jadwal Khotib dihapus.');
-      });
-    });
 
     // Arsip events
     const formArsip = container.querySelector('#formArsip');

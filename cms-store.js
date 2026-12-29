@@ -350,12 +350,150 @@
       { key: 'maghrib', waktu: 'Maghrib', jam: '17:53 WIB', imam: 'H. Adib Zamroni, M.Pd.I', imamBadal: 'Ali Imron, M.Pd.I', muadzin: 'Ahmad Ego', status: 'Mendatang' },
       { key: 'isya', waktu: "Isya'", jam: '19:09 WIB', imam: 'Ali Imron, M.Pd.I', imamBadal: "Afif Ma'shum, M.Pd", muadzin: 'Andre Putro', status: 'Mendatang' }
     ],
-    khotib: [
-      { tgl: '30 Januari 2026', khotib: 'Ali Imron, M.Pd.I', bilal: 'Azharul Habib', tema: 'Menyiapkan Hati Menyambut Bulan Ramadhan' },
-      { tgl: '06 Februari 2026', khotib: 'Drs. Lukman Hakim, M.Pd.I', bilal: 'Ahmad Said Riadi', tema: 'Keutamaan Memakmurkan Masjid' },
-      { tgl: '13 Februari 2026', khotib: 'H. Adib Zamroni, M.Pd.I', bilal: "Sa'ad Azmi", tema: 'Ukhuwah Islamiyah dan Kepedulian Sosial' },
-      { tgl: '20 Februari 2026', khotib: "Afif Ma'shum, M.Pd", bilal: 'Ahmad Ego Jundeka', tema: 'Fiqih Puasa dan Amalan Utama Ramadhan' }
-    ],
+    khotib: {
+      tahun: '2026',
+      catatan: 'BAGI PETUGAS YANG BERHALANGAN DIMOHON UNTUK MENGINFORMASIKAN KEPADA KETUA TAKMIR DI NO : 0815-5954-5412',
+      petugas: [
+        { no: 1, khotib: 'Fahrurrozi, M.Si', bilal: 'Misbahul Munir', muadzin: 'Abd. Gofur', ket: 'Legi' },
+        { no: 2, khotib: 'Abdurrohman', bilal: 'Misnan', muadzin: 'Suparman', ket: 'Pon' },
+        { no: 3, khotib: 'Abdur Rozaq, M. Pd', bilal: 'Nur Wahid', muadzin: 'Ridwan', ket: 'Kliwon' },
+        { no: 4, khotib: 'Nasrulloh, M.Pd.I', bilal: 'Nur Hasib', muadzin: 'Rozikin', ket: 'Pahing' },
+        { no: 5, khotib: 'Muissuddin, M.Pd.I', bilal: "Jami'in", muadzin: 'Misdi', ket: 'Wage' },
+        { no: 6, khotib: 'Drs. Lukman Hakim, M.Pd.I', bilal: 'Abd. Jalil', muadzin: '', ket: 'Legi' },
+        { no: 7, khotib: 'A. Agung Bahroni, M.Pd.', bilal: 'Lutfi', muadzin: '', ket: 'Pon' },
+        { no: 8, khotib: 'Anang Ariffudin, SE', bilal: 'Ali Mahfudz', muadzin: '', ket: 'Kliwon' },
+        { no: 9, khotib: 'Ali Imron, M.Pd.I', bilal: 'Khudhori', muadzin: '', ket: 'Pahing' },
+        { no: 10, khotib: 'H. Adib Zamroni, M.Pd.I', bilal: 'Ali', muadzin: '', ket: 'Wage' }
+      ],
+      bulan: [
+        {
+          nama: 'JANUARI',
+          index: 0,
+          rows: [
+            { tgl: 2, k: 10, b: 10, m: 5 },
+            { tgl: 9, k: 1, b: 1, m: 1 },
+            { tgl: 16, k: 2, b: 2, m: 2 },
+            { tgl: 23, k: 3, b: 3, m: 3 },
+            { tgl: 30, k: 4, b: 4, m: 4 }
+          ]
+        },
+        {
+          nama: 'FEBRUARI',
+          index: 1,
+          rows: [
+            { tgl: 6, k: 5, b: 5, m: 5 },
+            { tgl: 13, k: 6, b: 6, m: 1 },
+            { tgl: 20, k: 7, b: 7, m: 2 },
+            { tgl: 27, k: 8, b: 8, m: 3 }
+          ]
+        },
+        {
+          nama: 'MARET',
+          index: 2,
+          rows: [
+            { tgl: 6, k: 9, b: 9, m: 4 },
+            { tgl: 13, k: 10, b: 10, m: 5 },
+            { tgl: 20, k: 1, b: 1, m: 1 },
+            { tgl: 21, special: 'IDUL FITRI' },
+            { tgl: 27, k: 2, b: 2, m: 2 }
+          ]
+        },
+        {
+          nama: 'APRIL',
+          index: 3,
+          rows: [
+            { tgl: 3, k: 3, b: 3, m: 3 },
+            { tgl: 10, k: 4, b: 4, m: 4 },
+            { tgl: 17, k: 5, b: 5, m: 5 },
+            { tgl: 24, k: 6, b: 6, m: 1 }
+          ]
+        },
+        {
+          nama: 'MEI',
+          index: 4,
+          rows: [
+            { tgl: 1, k: 7, b: 7, m: 2 },
+            { tgl: 8, k: 8, b: 8, m: 3 },
+            { tgl: 15, k: 9, b: 9, m: 4 },
+            { tgl: 22, k: 10, b: 10, m: 5 },
+            { tgl: 27, special: 'IDUL ADHA' },
+            { tgl: 29, k: 1, b: 1, m: 1 }
+          ]
+        },
+        {
+          nama: 'JUNI',
+          index: 5,
+          rows: [
+            { tgl: 5, k: 2, b: 2, m: 2 },
+            { tgl: 12, k: 3, b: 3, m: 3 },
+            { tgl: 19, k: 4, b: 4, m: 4 },
+            { tgl: 26, k: 5, b: 5, m: 5 }
+          ]
+        },
+        {
+          nama: 'JULI',
+          index: 6,
+          rows: [
+            { tgl: 3, k: 6, b: 6, m: 1 },
+            { tgl: 10, k: 7, b: 7, m: 2 },
+            { tgl: 17, k: 8, b: 8, m: 3 },
+            { tgl: 24, k: 9, b: 9, m: 4 },
+            { tgl: 31, k: 10, b: 10, m: 5 }
+          ]
+        },
+        {
+          nama: 'AGUSTUS',
+          index: 7,
+          rows: [
+            { tgl: 7, k: 1, b: 1, m: 1 },
+            { tgl: 14, k: 2, b: 2, m: 2 },
+            { tgl: 21, k: 3, b: 3, m: 3 },
+            { tgl: 28, k: 4, b: 4, m: 4 }
+          ]
+        },
+        {
+          nama: 'SEPTEMBER',
+          index: 8,
+          rows: [
+            { tgl: 4, k: 5, b: 5, m: 5 },
+            { tgl: 11, k: 6, b: 6, m: 1 },
+            { tgl: 18, k: 7, b: 7, m: 2 },
+            { tgl: 25, k: 8, b: 8, m: 3 }
+          ]
+        },
+        {
+          nama: 'OKTOBER',
+          index: 9,
+          rows: [
+            { tgl: 2, k: 9, b: 9, m: 4 },
+            { tgl: 9, k: 10, b: 10, m: 5 },
+            { tgl: 16, k: 1, b: 1, m: 1 },
+            { tgl: 23, k: 2, b: 2, m: 2 },
+            { tgl: 30, k: 3, b: 3, m: 3 }
+          ]
+        },
+        {
+          nama: 'NOVEMBER',
+          index: 10,
+          rows: [
+            { tgl: 6, k: 4, b: 4, m: 4 },
+            { tgl: 13, k: 5, b: 5, m: 5 },
+            { tgl: 20, k: 6, b: 6, m: 1 },
+            { tgl: 27, k: 7, b: 7, m: 2 }
+          ]
+        },
+        {
+          nama: 'DESEMBER',
+          index: 11,
+          rows: [
+            { tgl: 4, k: 8, b: 8, m: 3 },
+            { tgl: 11, k: 9, b: 9, m: 4 },
+            { tgl: 18, k: 10, b: 10, m: 5 },
+            { tgl: 25, k: 1, b: 1, m: 1 }
+          ]
+        }
+      ]
+    },
     arsip: [
       { nomor: '006/TML.SKT/II/2026', tanggal: '02 Feb 2026', perihal: 'SK Susunan Takmir Masjid Littaqwa Periode 2026–2030', jenis: 'Surat Keputusan', status: 'Aktif' },
       { nomor: 'SK/01/ML-PJ/2026', tanggal: '20 Jan 2026', perihal: 'SK Pembentukan Panitia Amaliyah Ramadhan 1447 H', jenis: 'Surat Keputusan', status: 'Aktif' },
@@ -383,6 +521,11 @@
           // Auto-upgrade legacy imam records that lack the official `imamBadal` column
           const hasBadal = partial[k].some((row) => row && typeof row.imamBadal === 'string' && row.imamBadal.trim() !== '');
           base[k] = hasBadal ? partial[k] : base[k];
+        } else if (k === 'khotib') {
+          // Auto-upgrade legacy array khotib format to the full 12-month official structure
+          if (partial[k] && !Array.isArray(partial[k]) && Array.isArray(partial[k].petugas) && Array.isArray(partial[k].bulan)) {
+            base[k] = Object.assign({}, base[k], partial[k]);
+          }
         } else if (Array.isArray(base[k])) {
           base[k] = Array.isArray(partial[k]) ? partial[k] : base[k];
         } else if (typeof base[k] === 'object') {

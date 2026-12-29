@@ -5541,3 +5541,306 @@ a {
     position: static;
   }
 }
+
+/* ==========================================================================
+   JADWAL IMAM, KHATIB, BILAL & MUADZIN SHOLAT JUM'AT (12-MONTH SCHEDULE)
+   ========================================================================== */
+
+.khotib-spotlight {
+  background: linear-gradient(110deg, #093d22 0%, #145b35 60%, #0d4a2b 100%);
+  color: #ffffff;
+  border-radius: 18px;
+  padding: 20px 24px;
+  margin-bottom: 22px;
+  border: 1.5px solid rgba(225, 191, 92, 0.55);
+  box-shadow: 0 12px 28px rgba(9, 48, 26, 0.16);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.khotib-spotlight-left h3 {
+  font-family: var(--font-serif);
+  font-size: 26px;
+  font-weight: 800;
+  color: #ffffff;
+  margin: 8px 0 3px;
+}
+
+.khotib-spotlight-left p {
+  font-size: 13.8px;
+  color: rgba(244, 248, 245, 0.9);
+}
+
+.khotib-spotlight-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.khotib-spot-chip {
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 12px;
+  padding: 10px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 150px;
+}
+
+.khotib-spot-chip span {
+  font-size: 11px;
+  font-weight: 700;
+  color: #f3dc93;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.khotib-spot-chip strong {
+  font-size: 14.5px;
+  color: #ffffff;
+}
+
+.khotib-panel {
+  margin-bottom: 22px;
+}
+
+.khotib-officers-table td.col-khotib-cell {
+  background: rgba(220, 245, 228, 0.45);
+}
+
+.khotib-officers-table td.col-bilal-cell {
+  background: rgba(254, 243, 199, 0.45);
+  font-weight: 600;
+}
+
+.khotib-officers-table td.col-muadzin-cell {
+  background: rgba(254, 226, 226, 0.35);
+}
+
+.khotib-view-switch {
+  display: inline-flex;
+  background: #edf4ef;
+  border: 1px solid #d2e2d7;
+  border-radius: 999px;
+  padding: 3px;
+}
+
+.khotib-switch-btn {
+  border: none;
+  background: transparent;
+  color: #1c412d;
+  font-size: 12.6px;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.khotib-switch-btn.active {
+  background: #0d4a2b;
+  color: #ffffff;
+  box-shadow: 0 3px 8px rgba(13, 74, 43, 0.2);
+}
+
+.jm-calendar-grid[hidden],
+#khotibNamesView[hidden] {
+  display: none !important;
+}
+
+.jm-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.jm-month-card {
+  background: #ffffff;
+  border: 1.5px solid #d2e2d8;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 5px 15px rgba(12, 58, 33, 0.06);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.jm-month-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(12, 58, 33, 0.1);
+}
+
+.jm-month-card.is-current-month {
+  border-color: #cfa12d;
+  box-shadow: 0 0 0 2px rgba(207, 161, 45, 0.2), 0 8px 20px rgba(12, 58, 33, 0.1);
+}
+
+.jm-month-head {
+  background: linear-gradient(95deg, #0d4b2b 0%, #17623a 100%);
+  color: #ffffff;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.jm-now-pill {
+  background: #e5c362;
+  color: #0b3920;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+.jm-month-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  text-align: center;
+}
+
+.jm-month-table th {
+  padding: 6px 4px;
+  font-size: 10.6px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  border-bottom: 1px solid #dde7e0;
+  background: #f5f9f6;
+  color: #214431;
+}
+
+.jm-month-table th.jm-th-k {
+  background: #dcf5e4;
+  color: #0e4a2b;
+}
+
+.jm-month-table th.jm-th-b {
+  background: #fef3c7;
+  color: #854d0e;
+}
+
+.jm-month-table th.jm-th-m {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.jm-month-table td {
+  padding: 6px 4px;
+  border-bottom: 1px solid #edf2ee;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.jm-month-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.jm-month-table td.jm-tgl {
+  color: #0f3822;
+  background: #f9fbfa;
+}
+
+.jm-month-table td.jm-tgl.is-red {
+  color: #dc2626;
+  font-weight: 800;
+}
+
+.jm-month-table td.jm-k {
+  background: rgba(220, 245, 228, 0.35);
+  color: #0d4a2b;
+}
+
+.jm-month-table td.jm-b {
+  background: rgba(254, 243, 199, 0.35);
+  color: #78350f;
+}
+
+.jm-month-table td.jm-m {
+  background: rgba(254, 226, 226, 0.25);
+  color: #991b1b;
+}
+
+.jm-special-label {
+  color: #dc2626 !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.05em;
+  background: #fef2f2 !important;
+  text-align: center;
+}
+
+.khotib-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.khotib-filter-bar label {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #0e4a2b;
+}
+
+.khotib-filter-bar select {
+  border: 1.4px solid #c7d9ce;
+  border-radius: 10px;
+  padding: 7px 12px;
+  font-size: 13.5px;
+  font-family: inherit;
+  font-weight: 600;
+  color: #113b24;
+  background: #ffffff;
+}
+
+.code-mini {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.khotib-notice-box {
+  margin-top: 18px;
+  padding: 13px 18px;
+  border-radius: 12px;
+  background: linear-gradient(95deg, #fef9e7 0%, #f4faf6 100%);
+  border: 1.5px solid #dec371;
+  color: #163d28;
+  font-size: 13.4px;
+  font-weight: 600;
+  text-align: center;
+}
+
+@media (max-width: 1040px) {
+  .jm-calendar-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .jm-calendar-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .khotib-spotlight {
+    padding: 16px;
+  }
+
+  .khotib-spotlight-left h3 {
+    font-size: 22px;
+  }
+
+  .khotib-spot-chip {
+    flex: 1;
+    min-width: 130px;
+  }
+}

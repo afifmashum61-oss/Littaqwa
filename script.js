@@ -35,8 +35,8 @@ const PAGE_META = {
     navGroup: 'informasi'
   },
   khotib: {
-    title: 'Jadwal Khotib & Bilal',
-    subtitle: 'Daftar petugas Khotib dan Bilal Sholat Jumat Masjid Littaqwa Plandi - Jombang.',
+    title: 'Imam, Khatib, Bilal & Muadzin Sholat Jum’at',
+    subtitle: 'Daftar petugas dan jadwal resmi Sholat Jum’at Masjid Littaqwa Plandi - Jombang Tahun 2026 (Januari – Desember).',
     parent: 'Informasi',
     navGroup: 'informasi'
   },
@@ -1053,43 +1053,229 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function buildKhotibPage() {
-    const khotibList = cms.getData().khotib || [];
-    const rowsHtml = khotibList
+    const kh = cms.getData().khotib;
+    const petugas = kh.petugas || [];
+    const bulanList = kh.bulan || [];
+    const byNo = {};
+    petugas.forEach((p) => {
+      byNo[Number(p.no)] = p;
+    });
+
+    // Determine nearest upcoming (or latest in month) Friday for live highlight card
+    const now = new Date();
+    const curMonthIdx = now.getMonth();
+    const curDay = now.getDate();
+    let highlightEntry = null;
+    for (let m = curMonthIdx; m < bulanList.length && !highlightEntry; m += 1) {
+      const b = bulanList[m];
+      for (const r of b.rows) {
+        if (r.special) continue;
+        if (m > curMonthIdx || r.tgl >= curDay) {
+          highlightEntry = { bulan: b.nama, row: r };
+          break;
+        }
+      }
+    }
+    if (!highlightEntry && bulanList.length) {
+      const lastB = bulanList[curMonthIdx] || bulanList[bulanList.length - 1];
+      const validRows = lastB.rows.filter((r) => !r.special);
+      if (validRows.length) {
+        highlightEntry = { bulan: lastB.nama, row: validRows[validRows.length - 1] };
+      }
+    }
+
+    let highlightHtml = '';
+    if (highlightEntry) {
+      const r = highlightEntry.row;
+      const pk = byNo[r.k] || {};
+      const pb = byNo[r.b] || {};
+      const pm = byNo[r.m] || {};
+      highlightHtml = `
+        <div class="khotib-spotlight">
+          <div class="khotib-spotlight-left">
+            <span class="org-pill-gold">Jadwal Jum&rsquo;at Terdekat &middot; ${escHtml(r.tgl)} ${escHtml(highlightEntry.bulan)} ${escHtml(kh.tahun || '2026')}</span>
+            <h3>${escHtml(pk.khotib || '-')}</h3>
+            <p>Khotib / Imam Sholat Jum&rsquo;at${pk.ket ? ` &middot; Pasaran <strong>${escHtml(pk.ket)}</strong>` : ''}</p>
+          </div>
+          <div class="khotib-spotlight-meta">
+            <div class="khotib-spot-chip">
+              <span>Bilal (No. ${r.b})</span>
+              <strong>${escHtml(pb.bilal || '-')}</strong>
+            </div>
+            <div class="khotib-spot-chip">
+              <span>Muadzin (No. ${r.m})</span>
+              <strong>${escHtml(pm.muadzin || '-')}</strong>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    const petugasRowsHtml = petugas
       .map(
-        (row, idx) => `
+        (p) => `
         <tr>
-          <td class="col-center">${idx + 1}</td>
-          <td class="col-bold">${escHtml(row.tgl)}</td>
-          <td class="col-bold">${escHtml(row.khotib)}</td>
-          <td>${escHtml(row.bilal)}</td>
-          <td>${escHtml(row.tema)}</td>
+          <td class="col-center col-bold">${escHtml(p.no)}</td>
+          <td class="col-bold col-khotib-cell">${escHtml(p.khotib)}</td>
+          <td class="col-bilal-cell">${escHtml(p.bilal)}</td>
+          <td class="col-muadzin-cell">${escHtml(p.muadzin || '—')}</td>
+          <td class="col-center"><span class="soft-pill">${escHtml(p.ket)}</span></td>
         </tr>
       `
       )
       .join('');
 
+    const calendarCardsHtml = bulanList
+      .map((b) => {
+        const isCurrentMonth = b.index === curMonthIdx;
+        const rowsHtml = b.rows
+          .map((r) => {
+            if (r.special) {
+              return `
+                <tr class="jm-special-row">
+                  <td class="jm-tgl is-red">${escHtml(r.tgl)}</td>
+                  <td colspan="3" class="jm-special-label">${escHtml(r.special)}</td>
+                </tr>
+              `;
+            }
+            const pk = byNo[r.k] || {};
+            const pb = byNo[r.b] || {};
+            const pm = byNo[r.m] || {};
+            const tip = `Khotib: ${pk.khotib || '-'} | Bilal: ${pb.bilal || '-'} | Muadzin: ${pm.muadzin || '-'}`;
+            return `
+              <tr title="${escHtml(tip)}">
+                <td class="jm-tgl">${escHtml(r.tgl)}</td>
+                <td class="jm-k">${escHtml(r.k)}</td>
+                <td class="jm-b">${escHtml(r.b)}</td>
+                <td class="jm-m">${escHtml(r.m)}</td>
+              </tr>
+            `;
+          })
+          .join('');
+        return `
+          <div class="jm-month-card${isCurrentMonth ? ' is-current-month' : ''}">
+            <div class="jm-month-head">
+              <span>${escHtml(b.nama)}</span>
+              ${isCurrentMonth ? '<span class="jm-now-pill">Bulan Ini</span>' : ''}
+            </div>
+            <table class="jm-month-table">
+              <thead>
+                <tr>
+                  <th>TGL</th>
+                  <th class="jm-th-k">KHT</th>
+                  <th class="jm-th-b">BLL</th>
+                  <th class="jm-th-m">MDZ</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+        `;
+      })
+      .join('');
+
+    const monthFilterOpts = [
+      '<option value="all">Semua Bulan (Januari – Desember)</option>',
+      ...bulanList.map(
+        (b) => `<option value="${b.index}"${b.index === curMonthIdx ? ' selected' : ''}>${escHtml(b.nama)} ${escHtml(kh.tahun || '2026')}</option>`
+      )
+    ].join('');
+
+    const fullNameRowsHtml = bulanList
+      .flatMap((b) =>
+        b.rows.map((r) => {
+          if (r.special) {
+            return `
+              <tr class="jm-full-special" data-month-idx="${b.index}">
+                <td class="col-bold">${escHtml(r.tgl)} ${escHtml(b.nama)}</td>
+                <td colspan="4" class="jm-special-label">${escHtml(r.special)}</td>
+              </tr>
+            `;
+          }
+          const pk = byNo[r.k] || {};
+          const pb = byNo[r.b] || {};
+          const pm = byNo[r.m] || {};
+          return `
+            <tr data-month-idx="${b.index}">
+              <td class="col-bold">${escHtml(r.tgl)} ${escHtml(b.nama)}</td>
+              <td class="col-bold">${escHtml(pk.khotib || '-')} <span class="code-mini">(${r.k})</span></td>
+              <td>${escHtml(pb.bilal || '-')} <span class="code-mini">(${r.b})</span></td>
+              <td>${escHtml(pm.muadzin || '-')} <span class="code-mini">(${r.m})</span></td>
+              <td class="col-center"><span class="soft-pill">${escHtml(pk.ket || '-')}</span></td>
+            </tr>
+          `;
+        })
+      )
+      .join('');
+
     return `
-      <div class="page-panel">
+      ${highlightHtml}
+
+      <!-- Bagian 1: Daftar 10 Petugas -->
+      <div class="page-panel khotib-panel">
         <div class="panel-header-row">
           <div>
-            <h3>Jadwal Petugas Sholat Jumat</h3>
-            <p class="panel-sub">Dikelola oleh Seksi Ibadah &amp; Dakwah Masjid Littaqwa</p>
+            <h3>Daftar Imam, Khatib, Bilal &amp; Muadzin Sholat Jum&rsquo;at</h3>
+            <p class="panel-sub">Kode nomor 1&ndash;10 mengacu pada tabel kalender jadwal bulanan di bawah.</p>
           </div>
           <button type="button" class="btn-outline-emerald" id="pagePrintBtn">Cetak Jadwal</button>
         </div>
         <div class="sk-table-wrap">
-          <table class="sk-table">
+          <table class="sk-table khotib-officers-table">
             <thead>
               <tr>
                 <th class="col-center">NO.</th>
-                <th>TANGGAL JUMAT</th>
-                <th>KHOTIB</th>
+                <th>KHOTIB / IMAM</th>
                 <th>BILAL</th>
-                <th>TEMA KHUTBAH</th>
+                <th>MUADZIN</th>
+                <th class="col-center">KET. (PASARAN)</th>
               </tr>
             </thead>
-            <tbody>${rowsHtml}</tbody>
+            <tbody>${petugasRowsHtml}</tbody>
           </table>
+        </div>
+      </div>
+
+      <!-- Bagian 2: Jadwal 12 Bulan (Kalender Kode + Daftar Nama Lengkap) -->
+      <div class="page-panel khotib-panel">
+        <div class="panel-header-row">
+          <div>
+            <h3>Jadwal Sholat Jum&rsquo;at Tahun ${escHtml(kh.tahun || '2026')} (Januari &ndash; Desember)</h3>
+            <p class="panel-sub">KHT = Khotib/Imam &middot; BLL = Bilal &middot; MDZ = Muadzin (arahkan kursor pada baris untuk lihat nama, atau pilih mode <strong>Daftar Nama</strong>).</p>
+          </div>
+          <div class="khotib-view-switch" role="tablist" aria-label="Mode tampilan jadwal Jumat">
+            <button type="button" class="khotib-switch-btn active" data-khotib-view="calendar" aria-selected="true">Kalender 12 Bulan</button>
+            <button type="button" class="khotib-switch-btn" data-khotib-view="names" aria-selected="false">Daftar Nama</button>
+          </div>
+        </div>
+
+        <div id="khotibCalendarView" class="jm-calendar-grid">
+          ${calendarCardsHtml}
+        </div>
+
+        <div id="khotibNamesView" hidden>
+          <div class="khotib-filter-bar">
+            <label for="khotibMonthFilter">Tampilkan Bulan:</label>
+            <select id="khotibMonthFilter">${monthFilterOpts}</select>
+          </div>
+          <div class="sk-table-wrap">
+            <table class="sk-table" id="khotibFullTable">
+              <thead>
+                <tr>
+                  <th>TANGGAL JUM&rsquo;AT</th>
+                  <th>KHOTIB / IMAM</th>
+                  <th>BILAL</th>
+                  <th>MUADZIN</th>
+                  <th class="col-center">PASARAN</th>
+                </tr>
+              </thead>
+              <tbody>${fullNameRowsHtml}</tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="khotib-notice-box">
+          <strong>Catatan:</strong> ${escHtml(kh.catatan)}
         </div>
       </div>
     `;
@@ -1436,6 +1622,40 @@ document.addEventListener('DOMContentLoaded', () => {
     if (printBtn) {
       printBtn.addEventListener('click', () => window.print());
     }
+
+    // Khotib 12-Month Calendar <-> Full Names switch & month filter
+    const khSwitchBtns = pageView.querySelectorAll('[data-khotib-view]');
+    const khCalView = document.getElementById('khotibCalendarView');
+    const khNamesView = document.getElementById('khotibNamesView');
+    const khFilter = document.getElementById('khotibMonthFilter');
+
+    function applyKhotibMonthFilter() {
+      if (!khFilter) return;
+      const val = khFilter.value;
+      pageView.querySelectorAll('#khotibFullTable tbody tr').forEach((tr) => {
+        tr.hidden = val !== 'all' && tr.dataset.monthIdx !== val;
+      });
+    }
+
+    if (khFilter) {
+      khFilter.addEventListener('change', applyKhotibMonthFilter);
+      applyKhotibMonthFilter();
+    }
+
+    khSwitchBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.dataset.khotibView;
+        khSwitchBtns.forEach((b) => {
+          const active = b.dataset.khotibView === mode;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-selected', String(active));
+        });
+        if (khCalView && khNamesView) {
+          khCalView.hidden = mode !== 'calendar';
+          khNamesView.hidden = mode !== 'names';
+        }
+      });
+    });
 
     // Public PNG template downloads for Arsip Surat & Undangan
     pageView.querySelectorAll('[data-public-dl-arsip]').forEach((btn) => {
