@@ -1106,6 +1106,9 @@ document.addEventListener('DOMContentLoaded', () => {
           <td>${escHtml(row.perihal)}</td>
           <td><span class="soft-pill">${escHtml(row.jenis)}</span></td>
           <td><span class="org-badge-koor">${escHtml(row.status)}</span></td>
+          <td class="col-center">
+            <button type="button" class="btn-dl-png" data-public-dl-arsip="${idx}">Unduh PNG</button>
+          </td>
         </tr>
       `
       )
@@ -1119,6 +1122,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <p class="panel-sub">Penanggung jawab: Sekretaris Takmir (${escHtml(sekList)})</p>
           </div>
           <div class="panel-btn-group">
+            <button type="button" class="btn-detail" data-public-dl-blank="surat">Unduh Template Surat (PNG)</button>
             <button type="button" class="btn-outline-emerald" data-page="undangan">Undangan &amp; Proposal</button>
             <button type="button" class="btn-outline-emerald" data-page="lpj">Lihat LPJ</button>
           </div>
@@ -1133,6 +1137,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 <th>PERIHAL</th>
                 <th>KATEGORI</th>
                 <th>STATUS</th>
+                <th class="col-center">TEMPLATE</th>
               </tr>
             </thead>
             <tbody>${rowsHtml}</tbody>
@@ -1146,7 +1151,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const list = cms.getData().undangan || [];
     const cardsHtml = list
       .map(
-        (item) => `
+        (item, idx) => `
         <article class="doc-card">
           <div class="doc-card-top">
             <span class="soft-pill">${escHtml(item.jenis)}</span>
@@ -1154,12 +1159,27 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
           <h4>${escHtml(item.judul)}</h4>
           <p>${escHtml(item.ringkas)}</p>
-          <div class="doc-card-foot">${escHtml(item.tanggal)}</div>
+          <div class="doc-card-foot doc-card-foot-row">
+            <span>${escHtml(item.tanggal)}</span>
+            <button type="button" class="btn-dl-png" data-public-dl-undangan="${idx}">Unduh PNG</button>
+          </div>
         </article>
       `
       )
       .join('');
-    return `<div class="doc-grid">${cardsHtml}</div>`;
+    return `
+      <div class="template-banner-strip">
+        <div>
+          <strong>Butuh Template Undangan Ber-KOP Resmi Masjid Littaqwa?</strong>
+          <p>Unduh template gambar PNG HD siap tulis atau siap share WhatsApp langsung dalam 1 klik.</p>
+        </div>
+        <div class="panel-btn-group">
+          <button type="button" class="btn-detail" data-public-dl-blank="undangan">Unduh Template Undangan (PNG)</button>
+          <button type="button" class="btn-outline-emerald" data-public-dl-blank="kosong">Template Kosong (PNG)</button>
+        </div>
+      </div>
+      <div class="doc-grid">${cardsHtml}</div>
+    `;
   }
 
   function buildLpjPage() {
@@ -1414,6 +1434,55 @@ document.addEventListener('DOMContentLoaded', () => {
     if (printBtn) {
       printBtn.addEventListener('click', () => window.print());
     }
+
+    // Public PNG template downloads for Arsip Surat & Undangan
+    pageView.querySelectorAll('[data-public-dl-arsip]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const item = (cms.getData().arsip || [])[Number(btn.dataset.publicDlArsip)];
+        if (!item || !window.LITTAQWA_LETTER) return;
+        await window.LITTAQWA_LETTER.downloadPng(
+          item.templateConfig || {
+            mode: 'surat',
+            nomor: item.nomor,
+            perihal: item.perihal,
+            tanggalSurat: `Plandi, ${item.tanggal}`,
+            pembuka: `Sehubungan dengan ${item.perihal} (${item.jenis}), bersama ini kami sampaikan informasi resmi dari Pengurus Takmir Masjid Littaqwa Plandi - Jombang agar dapat menjadi perhatian bersama.`
+          },
+          item.perihal
+        );
+      });
+    });
+
+    pageView.querySelectorAll('[data-public-dl-undangan]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const item = (cms.getData().undangan || [])[Number(btn.dataset.publicDlUndangan)];
+        if (!item || !window.LITTAQWA_LETTER) return;
+        await window.LITTAQWA_LETTER.downloadPng(
+          item.templateConfig || {
+            mode: 'undangan',
+            perihal: item.judul,
+            hariTanggal: item.tanggal,
+            acara: item.judul,
+            pembuka: `Puji syukur kehadirat Allah SWT. Bersama ini kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri agenda ${item.judul}.\n\n${item.ringkas}`
+          },
+          item.judul
+        );
+      });
+    });
+
+    pageView.querySelectorAll('[data-public-dl-blank]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        if (!window.LITTAQWA_LETTER) return;
+        const mode = btn.dataset.publicDlBlank;
+        const label =
+          mode === 'undangan'
+            ? 'template-undangan-masjid-littaqwa'
+            : mode === 'surat'
+            ? 'template-surat-masjid-littaqwa'
+            : 'template-kosong-kop-masjid-littaqwa';
+        await window.LITTAQWA_LETTER.downloadPng({ mode }, label);
+      });
+    });
 
     pageView.querySelectorAll('[data-page]').forEach((el) => {
       const go = (e) => {

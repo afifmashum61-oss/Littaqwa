@@ -5424,3 +5424,120 @@ a {
     margin-right: 18px;
   }
 }
+
+/* ==========================================================================
+   LETTER & INVITATION PNG TEMPLATE STUDIO + PUBLIC DOWNLOAD BUTTONS
+   ========================================================================== */
+
+.template-banner-strip {
+  background: linear-gradient(100deg, #eff8f2 0%, #f8fbf9 100%);
+  border: 1px solid #cce3d4;
+  border-radius: 16px;
+  padding: 18px 22px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.template-banner-strip strong {
+  display: block;
+  font-size: 15.5px;
+  color: #0d4a2b;
+  margin-bottom: 3px;
+}
+
+.template-banner-strip p {
+  font-size: 13.4px;
+  color: var(--text-body);
+}
+
+.doc-card-foot-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.btn-dl-png {
+  border: 1.3px solid #166038;
+  background: #edf7f1;
+  color: #0d4a2b;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+}
+
+.btn-dl-png:hover {
+  background: #0d4a2b;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.admin-table-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: center;
+}
+
+.letter-studio {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(320px, 0.95fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.letter-preview-panel {
+  background: #ffffff;
+  border: 1px solid #d9e6de;
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: var(--shadow-card);
+  position: sticky;
+  top: 18px;
+}
+
+.letter-preview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  font-size: 13.5px;
+  color: #0e4a2b;
+}
+
+.letter-preview-box {
+  background: #eef3f0;
+  border: 1px solid #d7e3dc;
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  justify-content: center;
+}
+
+.letter-canvas {
+  width: 100%;
+  height: auto;
+  border-radius: 6px;
+  box-shadow: 0 10px 26px rgba(10, 46, 25, 0.16);
+  background: #ffffff;
+}
+
+@media (max-width: 1080px) {
+  .letter-studio {
+    grid-template-columns: 1fr;
+  }
+
+  .letter-preview-panel {
+    position: static;
+  }
+}

@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 228" fill="none">
+  <!-- Crisp high-resolution recreation matching the official Masjid Littaqwa KOP Surat emblem -->
+  <!-- Outer pointed arch frame (grey) -->
+  <path d="M110 10C75 29 48 51 48 87V131H61V88C61 59 83 41 110 25C137 41 159 59 159 88V131H172V87C172 51 145 29 110 10Z" fill="#7c8280"/>
+  <!-- Gold Crescent above dome -->
+  <path d="M108 32C102 35 100 42 103 48C105.5 52.5 111 54.5 116 53C111.5 52 109 47.8 110 43.2C110.8 39.5 113.5 37 117 36.4C114.6 33.8 111.5 32 108 32Z" fill="#e5b832"/>
+  <circle cx="110" cy="57.5" r="3" fill="#e5b832"/>
+  <!-- Inner grey ribbed dome -->
+  <path d="M110 61C87 72 67 89 65 116H155C153 89 133 72 110 61Z" fill="#6f7573"/>
+  <path d="M110 61V116M95 69C87 83 84 99 83 116M125 69C133 83 136 99 137 116" stroke="#535857" stroke-width="2" stroke-opacity="0.65"/>
+  <!-- Green side accents on pillars -->
+  <rect x="48" y="114" width="13" height="17" fill="#1c613b"/>
+  <rect x="159" y="114" width="13" height="17" fill="#1c613b"/>
+  <!-- Open Al-Quran Book -->
+  <path d="M110 120C93 107 68 102 44 107L32 138C59 131 87 135 110 150C133 135 161 131 188 138L176 107C152 102 127 107 110 120Z" fill="#ffffff" stroke="#d5a32a" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M110 120V150" stroke="#7c8280" stroke-width="2.2"/>
+  <!-- Subtle page lines -->
+  <path d="M55 115C74 112 91 115 103 123M50 124C70 121 89 124 103 133" stroke="#b9c2be" stroke-width="2" stroke-linecap="round"/>
+  <path d="M165 115C146 112 129 115 117 123M170 124C150 121 131 124 117 133" stroke="#b9c2be" stroke-width="2" stroke-linecap="round"/>
+  <!-- Dark green curved ribbon base -->
+  <path d="M12 147C45 140 82 141 110 154C138 141 175 140 208 147C178 148 144 150 110 163C76 150 42 148 12 147Z" fill="#0d4f2b"/>
+  <path d="M29 139C59 132 88 136 110 150C132 136 161 132 191 139L186 146C159 140 133 143 110 156C87 143 61 140 34 146L29 139Z" fill="#125b33"/>
+  <!-- Brand typography beneath emblem -->
+  <text x="110" y="177" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="16" font-weight="700" fill="#125531" letter-spacing="1.5">MASJID</text>
+  <text x="110" y="203" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="31" font-weight="700" fill="#0d4a2b" letter-spacing="0.5">LITTAQWA</text>
+  <line x1="22" y1="209" x2="198" y2="209" stroke="#d5a837" stroke-width="1.2" stroke-opacity="0.7"/>
+  <text x="110" y="223" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="12.5" font-weight="700" fill="#c99a26" letter-spacing="1.2">PLANDI - JOMBANG</text>
+</svg>

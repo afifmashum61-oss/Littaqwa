@@ -13,6 +13,7 @@
     { id: 'khotib', label: 'Khotib & Bilal' },
     { id: 'arsip', label: 'Arsip Surat' },
     { id: 'undangan', label: 'Undangan & Proposal' },
+    { id: 'template_surat', label: 'Buat Surat & Undangan (PNG)' },
     { id: 'lpj', label: 'LPJ' },
     { id: 'profil', label: 'Profil & Sejarah' },
     { id: 'settings', label: 'Kontak & Umum' }
@@ -645,14 +646,20 @@
             <td>${esc(r.perihal)}</td>
             <td><span class="soft-pill">${esc(r.jenis)}</span></td>
             <td><span class="org-badge-koor">${esc(r.status)}</span></td>
-            <td class="col-center"><button type="button" class="btn-admin-sm is-danger" data-del-arsip="${i}">Hapus</button></td>
+            <td class="col-center">
+              <div class="admin-table-actions">
+                <button type="button" class="btn-admin-sm" data-dl-arsip="${i}" title="Unduh gambar PNG">Unduh PNG</button>
+                <button type="button" class="btn-admin-sm is-danger" data-del-arsip="${i}">Hapus</button>
+              </div>
+            </td>
           </tr>
         `
         )
         .join('');
       return `
         <div class="admin-section-head">
-          <div><h2>Kelola Arsip Surat</h2><p>Catat surat keputusan, surat masuk, dan surat keluar sekretariat takmir.</p></div>
+          <div><h2>Kelola Arsip Surat</h2><p>Catat surat keputusan, surat masuk, dan surat keluar sekretariat takmir atau unduh template gambarnya.</p></div>
+          <button type="button" class="btn-admin-primary" data-jump="template_surat">Buat Template Surat (PNG) &rarr;</button>
         </div>
         <form class="admin-card-panel admin-form-grid" id="formArsip">
           <h3>Tambah Arsip Surat</h3>
@@ -686,14 +693,18 @@
               <div class="admin-list-meta">${esc(u.tanggal)} &middot; ${esc(u.jenis)} &middot; <strong>${esc(u.status)}</strong></div>
               <div class="admin-list-sub">${esc(u.ringkas)}</div>
             </div>
-            <div class="admin-list-actions"><button type="button" class="btn-admin-sm is-danger" data-del-undangan="${i}">Hapus</button></div>
+            <div class="admin-list-actions">
+              <button type="button" class="btn-admin-sm" data-dl-undangan="${i}">Unduh PNG</button>
+              <button type="button" class="btn-admin-sm is-danger" data-del-undangan="${i}">Hapus</button>
+            </div>
           </div>
         `
         )
         .join('');
       return `
         <div class="admin-section-head">
-          <div><h2>Kelola Undangan &amp; Proposal Kegiatan</h2><p>Tambah atau hapus daftar undangan dan proposal kegiatan masjid.</p></div>
+          <div><h2>Kelola Undangan &amp; Proposal Kegiatan</h2><p>Tambah, hapus, atau unduh template gambar undangan ber-KOP Masjid Littaqwa.</p></div>
+          <button type="button" class="btn-admin-primary" data-jump="template_surat">Buat Template Undangan (PNG) &rarr;</button>
         </div>
         <form class="admin-card-panel admin-form-grid" id="formUndangan">
           <h3>Tambah Undangan / Proposal</h3>
@@ -709,6 +720,89 @@
           <div class="admin-btn-row"><button type="submit" class="btn-admin-primary">+ Tambah Undangan / Proposal</button></div>
         </form>
         <div class="admin-list-stack">${items}</div>
+      `;
+    }
+
+    if (sectionId === 'template_surat') {
+      const def = window.LITTAQWA_LETTER.buildDefaultConfig();
+      return `
+        <div class="admin-section-head">
+          <div>
+            <h2>Buat &amp; Unduh Template Surat / Undangan (PNG)</h2>
+            <p>Isi form di sebelah kiri, lihat pratinjau langsung ber-<strong>KOP Resmi Masjid Littaqwa</strong> di kanan, lalu klik <strong>Unduh Gambar (PNG)</strong> — langsung siap kirim WhatsApp atau cetak A4!</p>
+          </div>
+        </div>
+
+        <div class="letter-studio">
+          <form class="admin-card-panel admin-form-grid" id="formLetterStudio">
+            <div class="admin-grid-2">
+              <div class="admin-field">
+                <label>Jenis Template</label>
+                <select name="mode" id="letterModeSelect">
+                  <option value="undangan" selected>Undangan Resmi (Dengan Jadwal Acara)</option>
+                  <option value="surat">Surat Edaran / Pemberitahuan Resmi</option>
+                  <option value="kosong">Template Kosong (Hanya Kop &amp; Kerangka)</option>
+                </select>
+              </div>
+              <div class="admin-field">
+                <label>Tanggal Surat</label>
+                <input name="tanggalSurat" value="${esc(def.tanggalSurat)}" required />
+              </div>
+            </div>
+
+            <div class="admin-grid-3">
+              <div class="admin-field"><label>Nomor Surat</label><input name="nomor" value="${esc(def.nomor)}" /></div>
+              <div class="admin-field"><label>Lampiran</label><input name="lampiran" value="${esc(def.lampiran)}" /></div>
+              <div class="admin-field"><label>Perihal</label><input name="perihal" value="${esc(def.perihal)}" /></div>
+            </div>
+
+            <div class="admin-grid-2">
+              <div class="admin-field"><label>Kepada Yth.</label><input name="kepada" value="${esc(def.kepada)}" /></div>
+              <div class="admin-field"><label>Di</label><input name="diTempat" value="${esc(def.diTempat)}" /></div>
+            </div>
+
+            <div class="admin-field">
+              <label>Paragraf Pembuka / Isi Surat</label>
+              <textarea name="pembuka" rows="4">${esc(def.pembuka)}</textarea>
+            </div>
+
+            <div class="admin-subbox" id="letterEventFields">
+              <div class="admin-grid-2">
+                <div class="admin-field"><label>Hari / Tanggal Acara</label><input name="hariTanggal" value="${esc(def.hariTanggal)}" /></div>
+                <div class="admin-field"><label>Waktu</label><input name="waktu" value="${esc(def.waktu)}" /></div>
+              </div>
+              <div class="admin-grid-2" style="margin-top:10px;">
+                <div class="admin-field"><label>Tempat</label><input name="tempat" value="${esc(def.tempat)}" /></div>
+                <div class="admin-field"><label>Acara / Agenda</label><input name="acara" value="${esc(def.acara)}" /></div>
+              </div>
+            </div>
+
+            <div class="admin-field">
+              <label>Paragraf Penutup</label>
+              <textarea name="penutup" rows="3">${esc(def.penutup)}</textarea>
+            </div>
+
+            <div class="admin-grid-2">
+              <div class="admin-field"><label>Ketua Takmir</label><input name="ketua" value="${esc(def.ketua)}" /></div>
+              <div class="admin-field"><label>Sekretaris</label><input name="sekretaris" value="${esc(def.sekretaris)}" /></div>
+            </div>
+
+            <div class="admin-btn-row">
+              <button type="button" class="btn-admin-primary" id="btnDownloadLetterPng">Unduh Gambar (PNG HD)</button>
+              <button type="button" class="btn-admin-outline" id="btnSaveAndDownloadLetter">Simpan ke Daftar &amp; Unduh PNG</button>
+            </div>
+          </form>
+
+          <div class="letter-preview-panel">
+            <div class="letter-preview-head">
+              <strong>Pratinjau Langsung (A4 · 1240&times;1754px)</strong>
+              <span class="soft-pill">Siap WA &amp; Cetak</span>
+            </div>
+            <div class="letter-preview-box">
+              <canvas id="letterPreviewCanvas" class="letter-canvas"></canvas>
+            </div>
+          </div>
+        </div>
       `;
     }
 
@@ -1238,6 +1332,24 @@
         await saveAndRefresh(next, container, navigateFn, 'Arsip surat berhasil ditambahkan!');
       });
     }
+    container.querySelectorAll('[data-dl-arsip]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const item = cms.getData().arsip[Number(btn.dataset.dlArsip)];
+        if (!item) return;
+        await window.LITTAQWA_LETTER.downloadPng(
+          item.templateConfig || {
+            mode: 'surat',
+            nomor: item.nomor,
+            perihal: item.perihal,
+            tanggalSurat: `Plandi, ${item.tanggal}`,
+            pembuka: `Sehubungan dengan ${item.perihal} (${item.jenis}), bersama ini kami sampaikan informasi resmi dari Pengurus Takmir Masjid Littaqwa Plandi - Jombang agar dapat menjadi perhatian bersama.`
+          },
+          item.perihal
+        );
+        showToast('Template gambar surat (PNG) berhasil diunduh!');
+      });
+    });
+
     container.querySelectorAll('[data-del-arsip]').forEach((btn) => {
       btn.addEventListener('click', async () => {
         const next = cms.deepClone(cms.getData());
@@ -1263,6 +1375,23 @@
         await saveAndRefresh(next, container, navigateFn, 'Undangan / Proposal berhasil ditambahkan!');
       });
     }
+    container.querySelectorAll('[data-dl-undangan]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const item = cms.getData().undangan[Number(btn.dataset.dlUndangan)];
+        if (!item) return;
+        await window.LITTAQWA_LETTER.downloadPng(
+          item.templateConfig || {
+            mode: 'undangan',
+            perihal: item.judul,
+            hariTanggal: item.tanggal,
+            acara: item.judul,
+            pembuka: `Puji syukur kehadirat Allah SWT. Bersama ini kami mengundang Bapak/Ibu/Saudara/i untuk menghadiri agenda ${item.judul}.\n\n${item.ringkas}`
+          },
+          item.judul
+        );
+        showToast('Template gambar undangan (PNG) berhasil diunduh!');
+      });
+    });
     container.querySelectorAll('[data-del-undangan]').forEach((btn) => {
       btn.addEventListener('click', async () => {
         const next = cms.deepClone(cms.getData());
@@ -1270,6 +1399,81 @@
         await saveAndRefresh(next, container, navigateFn, 'Undangan / Proposal dihapus.');
       });
     });
+
+    // Letter & Invitation PNG Studio
+    const formStudio = container.querySelector('#formLetterStudio');
+    const previewCanvas = container.querySelector('#letterPreviewCanvas');
+    if (formStudio && previewCanvas) {
+      const eventFieldsBox = container.querySelector('#letterEventFields');
+      const getStudioConfig = () => {
+        const fd = new FormData(formStudio);
+        return {
+          mode: String(fd.get('mode') || 'undangan'),
+          tanggalSurat: String(fd.get('tanggalSurat') || '').trim(),
+          nomor: String(fd.get('nomor') || '').trim(),
+          lampiran: String(fd.get('lampiran') || '-').trim(),
+          perihal: String(fd.get('perihal') || '').trim(),
+          kepada: String(fd.get('kepada') || '').trim(),
+          diTempat: String(fd.get('diTempat') || 'Tempat').trim(),
+          pembuka: String(fd.get('pembuka') || '').trim(),
+          hariTanggal: String(fd.get('hariTanggal') || '').trim(),
+          waktu: String(fd.get('waktu') || '').trim(),
+          tempat: String(fd.get('tempat') || '').trim(),
+          acara: String(fd.get('acara') || '').trim(),
+          penutup: String(fd.get('penutup') || '').trim(),
+          ketua: String(fd.get('ketua') || '').trim(),
+          sekretaris: String(fd.get('sekretaris') || '').trim()
+        };
+      };
+
+      const refreshPreview = () => {
+        const cfg = getStudioConfig();
+        if (eventFieldsBox) {
+          eventFieldsBox.hidden = cfg.mode !== 'undangan';
+        }
+        window.LITTAQWA_LETTER.renderToCanvas(previewCanvas, cfg);
+      };
+
+      let previewTimer = null;
+      formStudio.addEventListener('input', () => {
+        window.clearTimeout(previewTimer);
+        previewTimer = window.setTimeout(refreshPreview, 120);
+      });
+      formStudio.addEventListener('change', refreshPreview);
+      refreshPreview();
+
+      container.querySelector('#btnDownloadLetterPng').addEventListener('click', async () => {
+        const cfg = getStudioConfig();
+        await window.LITTAQWA_LETTER.downloadPng(cfg, cfg.perihal || 'undangan-masjid-littaqwa');
+        showToast('Gambar surat/undangan (PNG) berhasil diunduh!');
+      });
+
+      container.querySelector('#btnSaveAndDownloadLetter').addEventListener('click', async () => {
+        const cfg = getStudioConfig();
+        const next = cms.deepClone(cms.getData());
+        if (cfg.mode === 'undangan') {
+          next.undangan.unshift({
+            judul: cfg.perihal || cfg.acara || 'Undangan Masjid Littaqwa',
+            tanggal: cfg.hariTanggal || cfg.tanggalSurat,
+            jenis: 'Undangan Resmi',
+            status: 'Terjadwal',
+            ringkas: `${cfg.acara} · ${cfg.waktu} · ${cfg.tempat}`,
+            templateConfig: cfg
+          });
+        } else {
+          next.arsip.unshift({
+            nomor: cfg.nomor || '-',
+            tanggal: cfg.tanggalSurat.replace(/^Plandi,\s*/i, ''),
+            perihal: cfg.perihal || 'Surat Resmi Masjid Littaqwa',
+            jenis: cfg.mode === 'kosong' ? 'Template Surat' : 'Surat Keluar',
+            status: 'Aktif',
+            templateConfig: cfg
+          });
+        }
+        await window.LITTAQWA_LETTER.downloadPng(cfg, cfg.perihal || 'surat-masjid-littaqwa');
+        await saveAndRefresh(next, container, navigateFn, 'Surat tersimpan ke Firebase & PNG diunduh!');
+      });
+    }
 
     // LPJ events
     const formLpj = container.querySelector('#formLpj');
