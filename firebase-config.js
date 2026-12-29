@@ -1,19 +1,15 @@
 // ==========================================================================
-// Konfigurasi Firebase Proyek "Littaqwa"
+// Konfigurasi Firebase Proyek "Littaqwa" (littaqwa-31cf9)
 // ==========================================================================
-// Cara mendapatkan nilai di bawah ini:
-// 1. Buka https://console.firebase.google.com/ -> pilih proyek "Littaqwa"
-// 2. Klik ikon roda gigi (Project settings) -> tab "General" -> bagian "Your apps"
-// 3. Pilih Web app (</>) -> salin objek firebaseConfig ke bawah ini lalu push ke GitHub.
-//
 // Catatan: apiKey Firebase untuk web bersifat publik; keamanan penuh dijaga oleh
 // Firebase Authentication + Firestore Security Rules (lihat file firestore.rules).
 
 window.FIREBASE_CONFIG = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
+  apiKey: "AIzaSyCR7eLEX4Pd2SIjebL-I-XyBsG3ywgUl0A",
+  authDomain: "littaqwa-31cf9.firebaseapp.com",
+  projectId: "littaqwa-31cf9",
+  storageBucket: "littaqwa-31cf9.firebasestorage.app",
+  messagingSenderId: "788663305816",
+  appId: "1:788663305816:web:77e85591488ad3bccc6c2d",
+  measurementId: "G-5LYXDEHZJR"
 };
