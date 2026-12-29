@@ -9,7 +9,7 @@
     { id: 'pengumuman', label: 'Pengumuman' },
     { id: 'keuangan', label: 'Keuangan Masjid' },
     { id: 'takmir', label: 'Kepengurusan (Takmir)' },
-    { id: 'imam', label: 'Jadwal Imam 5 Waktu' },
+    { id: 'imam', label: 'Imam & Muadzin 5 Waktu' },
     { id: 'khotib', label: 'Khotib & Bilal' },
     { id: 'arsip', label: 'Arsip Surat' },
     { id: 'undangan', label: 'Undangan & Proposal' },
@@ -575,9 +575,10 @@
       const rows = data.imam
         .map(
           (row, idx) => `
-          <div class="admin-grid-3 admin-subbox">
+          <div class="admin-grid-4 admin-subbox">
             <div class="admin-field"><label>Waktu Sholat</label><input value="${esc(row.waktu)}" disabled /></div>
-            <div class="admin-field"><label>Imam Rawatib</label><input name="imam_${idx}" value="${esc(row.imam)}" required /></div>
+            <div class="admin-field"><label>Imam Utama</label><input name="imam_${idx}" value="${esc(row.imam)}" required /></div>
+            <div class="admin-field"><label>Imam Badal</label><input name="imamBadal_${idx}" value="${esc(row.imamBadal || '')}" required /></div>
             <div class="admin-field"><label>Muadzin</label><input name="muadzin_${idx}" value="${esc(row.muadzin)}" required /></div>
           </div>
         `
@@ -586,13 +587,13 @@
       return `
         <div class="admin-section-head">
           <div>
-            <h2>Kelola Jadwal Imam 5 Waktu</h2>
-            <p>Jam sholat otomatis mengikuti Kemenag RI Kab. Jombang; Anda cukup memperbarui nama Imam &amp; Muadzin.</p>
+            <h2>Kelola Imam &amp; Muadzin Sholat Maktubah (5 Waktu)</h2>
+            <p>Jam sholat otomatis mengikuti Kemenag RI Kab. Jombang; perubahan nama Imam Utama, Imam Badal, &amp; Muadzin otomatis tersimpan ke Firebase.</p>
           </div>
         </div>
         <form class="admin-card-panel admin-form-grid" id="formImam">
           ${rows}
-          <div class="admin-btn-row"><button type="submit" class="btn-admin-primary">Simpan Jadwal Imam</button></div>
+          <div class="admin-btn-row"><button type="submit" class="btn-admin-primary">Simpan Jadwal Imam &amp; Muadzin</button></div>
         </form>
       `;
     }
@@ -1285,6 +1286,7 @@
         next.imam = next.imam.map((row, idx) =>
           Object.assign({}, row, {
             imam: String(fd.get(`imam_${idx}`) || row.imam).trim(),
+            imamBadal: String(fd.get(`imamBadal_${idx}`) || row.imamBadal || '').trim(),
             muadzin: String(fd.get(`muadzin_${idx}`) || row.muadzin).trim()
           })
         );

@@ -344,11 +344,11 @@
       ]
     },
     imam: [
-      { key: 'subuh', waktu: 'Subuh', jam: '03:52 WIB', imam: 'Drs. Lukman Hakim, M.Pd.I', muadzin: 'Sdr. Misbah', status: 'Mendatang' },
-      { key: 'dzuhur', waktu: 'Dzuhur', jam: '11:36 WIB', imam: "Afif Ma'shum, M.Pd", muadzin: 'Sdr. Rudi', status: 'Mendatang' },
-      { key: 'ashar', waktu: 'Ashar', jam: '15:02 WIB', imam: "Afif Ma'shum, M.Pd", muadzin: 'Sdr. Azharul Habib', status: 'Mendatang' },
-      { key: 'maghrib', waktu: 'Maghrib', jam: '17:53 WIB', imam: 'Ali Imron, M.Pd.I', muadzin: 'Sdr. Sa’ad Azmi', status: 'Mendatang' },
-      { key: 'isya', waktu: 'Isya', jam: '19:08 WIB', imam: 'H. Adib Zamroni, M.Pd.I', muadzin: 'Sdr. Ahmad Said Riadi', status: 'Mendatang' }
+      { key: 'subuh', waktu: 'Subuh', jam: '03:53 WIB', imam: 'Drs. Lukman Hakim, M.Pd.I', imamBadal: 'Nanang Mahmuda', muadzin: 'Nanang M', status: 'Mendatang' },
+      { key: 'dzuhur', waktu: 'Dhuhur', jam: '11:36 WIB', imam: 'Ainur Rouf', imamBadal: 'Samsul Huda', muadzin: 'Samsul Huda', status: 'Mendatang' },
+      { key: 'ashar', waktu: 'Ashar', jam: '15:03 WIB', imam: 'Nurul Dholam', imamBadal: 'Samsul Huda', muadzin: 'Samsul Huda', status: 'Mendatang' },
+      { key: 'maghrib', waktu: 'Maghrib', jam: '17:53 WIB', imam: 'H. Adib Zamroni, M.Pd.I', imamBadal: 'Ali Imron, M.Pd.I', muadzin: 'Ahmad Ego', status: 'Mendatang' },
+      { key: 'isya', waktu: "Isya'", jam: '19:09 WIB', imam: 'Ali Imron, M.Pd.I', imamBadal: "Afif Ma'shum, M.Pd", muadzin: 'Andre Putro', status: 'Mendatang' }
     ],
     khotib: [
       { tgl: '30 Januari 2026', khotib: 'Ali Imron, M.Pd.I', bilal: 'Azharul Habib', tema: 'Menyiapkan Hati Menyambut Bulan Ramadhan' },
@@ -379,7 +379,11 @@
     if (!partial || typeof partial !== 'object') return base;
     Object.keys(base).forEach((k) => {
       if (partial[k] !== undefined && partial[k] !== null) {
-        if (Array.isArray(base[k])) {
+        if (k === 'imam' && Array.isArray(partial[k])) {
+          // Auto-upgrade legacy imam records that lack the official `imamBadal` column
+          const hasBadal = partial[k].some((row) => row && typeof row.imamBadal === 'string' && row.imamBadal.trim() !== '');
+          base[k] = hasBadal ? partial[k] : base[k];
+        } else if (Array.isArray(base[k])) {
           base[k] = Array.isArray(partial[k]) ? partial[k] : base[k];
         } else if (typeof base[k] === 'object') {
           base[k] = Object.assign({}, base[k], partial[k]);

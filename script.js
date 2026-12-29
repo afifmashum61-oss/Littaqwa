@@ -29,8 +29,8 @@ const PAGE_META = {
     navGroup: 'kegiatan'
   },
   imam: {
-    title: 'Jadwal Sholat & Imam 5 Waktu',
-    subtitle: 'Jadwal waktu sholat fardhu hari ini dan petugas Imam rawatib Masjid Littaqwa.',
+    title: 'Jadwal Imam & Muadzin 5 Waktu',
+    subtitle: 'Jadwal sholat maktubah Kab. Jombang beserta petugas Imam Utama, Imam Badal, dan Muadzin Masjid Littaqwa.',
     parent: 'Informasi',
     navGroup: 'informasi'
   },
@@ -1011,7 +1011,8 @@ document.addEventListener('DOMContentLoaded', () => {
           <tr class="${row.status === 'Berlangsung' || row.status === 'Berikutnya' ? 'row-highlight' : ''}">
             <td class="col-bold">${escHtml(row.waktu)}</td>
             <td class="col-bold">${escHtml(row.jam)}</td>
-            <td>${escHtml(row.imam)}</td>
+            <td class="col-bold">${escHtml(row.imam)}</td>
+            <td>${escHtml(row.imamBadal || '-')}</td>
             <td>${escHtml(row.muadzin)}</td>
             <td><span class="${badgeClass}">${escHtml(row.status)}</span></td>
           </tr>
@@ -1027,7 +1028,7 @@ document.addEventListener('DOMContentLoaded', () => {
       <div class="page-panel">
         <div class="panel-header-row">
           <div>
-            <h3>Jadwal Sholat &amp; Petugas Imam Rawatib</h3>
+            <h3>Imam &amp; Muadzin Sholat Maktubah (5 Waktu)</h3>
             <p class="panel-sub"><span data-live-date>${formatIndonesianDate(new Date())}</span> &middot; Masjid Littaqwa, Plandi - Jombang</p>
           </div>
           <span class="org-pill-gold">Waktu Sholat Kab. Jombang (Kemenag)</span>
@@ -1038,7 +1039,8 @@ document.addEventListener('DOMContentLoaded', () => {
               <tr>
                 <th>WAKTU SHOLAT</th>
                 <th>JAM</th>
-                <th>IMAM RAWATIB</th>
+                <th>IMAM UTAMA</th>
+                <th>IMAM BADAL</th>
                 <th>MUADZIN</th>
                 <th>STATUS</th>
               </tr>
