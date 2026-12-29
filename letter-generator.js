@@ -1,6 +1,7 @@
 // ==========================================================================
 // Masjid Littaqwa — Official Letter & Invitation PNG Template Generator
-// Renders crisp A4 HD (1240 x 1754 px) PNG image with official KOP Surat
+// Formal Indonesian Organizational Letter Format (A4 HD: 1240 x 1754 px)
+// Features: Official KOP Surat, Justified Paragraphs, Crisp Signatures
 // ==========================================================================
 
 (function () {
@@ -20,7 +21,6 @@
         resolve(img);
       };
       img.onerror = () => {
-        // Fallback to cropped PNG if SVG fails
         const fb = new Image();
         fb.onload = () => {
           cachedLogoImg = fb;
@@ -58,36 +58,76 @@
     return lines;
   }
 
-  function drawWrappedBlock(ctx, text, x, y, maxWidth, lineHeight, indentFirst = 0) {
+  // Draws a single line justified across `maxWidth`
+  function drawJustifiedLine(ctx, line, x, y, maxWidth) {
+    const words = line.trim().split(/\s+/);
+    if (words.length <= 1) {
+      ctx.fillText(line, x, y);
+      return;
+    }
+    const wordsWidth = words.reduce((sum, w) => sum + ctx.measureText(w).width, 0);
+    const totalGap = maxWidth - wordsWidth;
+    // Prevent overly stretched spacing if a line is very short
+    const maxAllowedGap = (words.length - 1) * ctx.measureText(' ').width * 2.8;
+    if (totalGap <= 0 || totalGap > maxAllowedGap) {
+      ctx.fillText(line, x, y);
+      return;
+    }
+    const spaceWidth = totalGap / (words.length - 1);
+    let cursorX = x;
+    words.forEach((word) => {
+      ctx.fillText(word, cursorX, y);
+      cursorX += ctx.measureText(word).width + spaceWidth;
+    });
+  }
+
+  // Draws multi-paragraph justified text with clean first-line indent (like MS Word)
+  function drawJustifiedBlock(ctx, text, x, y, maxWidth, lineHeight, indentFirst = 54) {
     const paragraphs = String(text || '').split('\n');
     let curY = y;
+
     paragraphs.forEach((para) => {
       const trimmed = para.trim();
       if (!trimmed) {
-        curY += lineHeight * 0.55;
+        curY += lineHeight * 0.45;
         return;
       }
+
       const words = trimmed.split(/\s+/);
-      let line = '';
+      const paraLines = [];
+      let current = '';
       let isFirst = true;
+
       words.forEach((word) => {
         const avail = isFirst ? maxWidth - indentFirst : maxWidth;
-        const test = line ? `${line} ${word}` : word;
-        if (ctx.measureText(test).width > avail && line) {
-          ctx.fillText(line, isFirst ? x + indentFirst : x, curY);
-          curY += lineHeight;
-          line = word;
+        const test = current ? `${current} ${word}` : word;
+        if (ctx.measureText(test).width > avail && current) {
+          paraLines.push({ text: current, first: isFirst });
+          current = word;
           isFirst = false;
         } else {
-          line = test;
+          current = test;
         }
       });
-      if (line) {
-        ctx.fillText(line, isFirst ? x + indentFirst : x, curY);
-        curY += lineHeight;
+      if (current) {
+        paraLines.push({ text: current, first: isFirst });
       }
+
+      paraLines.forEach((ln, idx) => {
+        const lineX = ln.first ? x + indentFirst : x;
+        const lineMaxW = ln.first ? maxWidth - indentFirst : maxWidth;
+        const isLastLine = idx === paraLines.length - 1;
+        if (isLastLine) {
+          ctx.fillText(ln.text, lineX, curY);
+        } else {
+          drawJustifiedLine(ctx, ln.text, lineX, curY, lineMaxW);
+        }
+        curY += lineHeight;
+      });
+
       curY += lineHeight * 0.25;
     });
+
     return curY;
   }
 
@@ -130,6 +170,7 @@
     return Object.assign(
       {
         mode: 'undangan', // 'undangan' | 'surat' | 'kosong'
+        style: 'formal', // 'formal' (Resmi Klasik A4) | 'elegan' (Berbingkai Hijau-Emas WA)
         nomor: '007/TML.UND/XII/2026',
         lampiran: '-',
         perihal: 'Undangan Kegiatan Masjid Littaqwa',
@@ -138,13 +179,13 @@
         diTempat: 'Tempat',
         salamPembuka: 'Assalamu’alaikum Warahmatullahi Wabarakatuh.',
         pembuka:
-          'Puji syukur kehadirat Allah SWT atas segala rahmat dan karunia-Nya. Shalawat serta salam semoga senantiasa tercurah kepada junjungan kita Nabi Muhammad SAW.\n\nDengan hormat, kami mengundang Bapak/Ibu/Saudara/i untuk berkenan hadir pada kegiatan Masjid Littaqwa Plandi - Jombang yang Insya Allah akan dilaksanakan pada:',
+          'Puji syukur kehadirat Allah SWT atas segala limpahan rahmat dan karunia-Nya. Shalawat serta salam semoga senantiasa tercurah kepada junjungan kita Nabi Muhammad SAW.\n\nDengan hormat, bersama ini kami mengundang Bapak/Ibu/Saudara/i untuk berkenan menghadiri kegiatan Masjid Littaqwa Plandi - Jombang yang Insya Allah akan dilaksanakan pada:',
         hariTanggal: 'Rabu, 30 Desember 2026',
-        waktu: '19:30 WIB (Ba’da Isya) – Selesai',
-        tempat: 'Masjid Littaqwa, Jl. Pembina No. 23, Plandi - Jombang',
+        waktu: '19.30 WIB (Ba’da Isya) – Selesai',
+        tempat: 'Masjid Littaqwa, Jln. Pembina No. 23, Plandi - Jombang',
         acara: 'Kajian Rutin & Musyawarah Takmir Masjid',
         penutup:
-          'Demikian surat undangan ini kami sampaikan. Atas perhatian, doa, dan kehadiran Bapak/Ibu/Saudara/i kami ucapkan terima kasih. Jazakumullahu Khairan Katsiran.',
+          'Demikian surat undangan ini kami sampaikan. Atas perhatian, doa, dan kehadiran Bapak/Ibu/Saudara/i, kami ucapkan terima kasih. Jazakumullahu Khairan Katsiran.',
         salamPenutup: 'Wassalamu’alaikum Warahmatullahi Wabarakatuh.',
         ketua: signers.ketua,
         sekretaris: signers.sekretaris
@@ -156,159 +197,170 @@
   async function renderToCanvas(canvas, rawConfig = {}) {
     const cfg = buildDefaultConfig(rawConfig);
     const logo = await loadLogoImage();
+    const isElegan = cfg.style === 'elegan';
 
     canvas.width = CANVAS_W;
     canvas.height = CANVAS_H;
     const ctx = canvas.getContext('2d');
+    ctx.textBaseline = 'alphabetic';
 
-    // Pure white A4 sheet background
+    // Pure white A4 sheet
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
 
-    // Subtle elegant document border (very light emerald-gold frame)
-    ctx.strokeStyle = '#e5ede8';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(36, 36, CANVAS_W - 72, CANVAS_H - 72);
+    // Optional refined border for "Elegan WA" style
+    if (isElegan) {
+      ctx.strokeStyle = '#cfe0d5';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(34, 34, CANVAS_W - 68, CANVAS_H - 68);
+      ctx.strokeStyle = '#d9b44a';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(44, 44, CANVAS_W - 88, CANVAS_H - 88);
+    }
 
-    // Subtle top emerald accent bar
-    const topGrad = ctx.createLinearGradient(36, 36, CANVAS_W - 36, 36);
-    topGrad.addColorStop(0, '#0d4a2b');
-    topGrad.addColorStop(0.5, '#18663c');
-    topGrad.addColorStop(1, '#0d4a2b');
-    ctx.fillStyle = topGrad;
-    ctx.fillRect(36, 36, CANVAS_W - 72, 10);
-
-    const marginX = 96;
+    const marginX = 112;
     const contentW = CANVAS_W - marginX * 2;
+    const FONT_SERIF = '"Times New Roman", Georgia, serif';
 
     // ======================================================================
-    // OFFICIAL KOP SURAT (Matches user's attached KOP image 100% cleanly!)
+    // 1. OFFICIAL KOP SURAT (Exact match to Masjid Littaqwa official header)
     // ======================================================================
     const kopTop = 78;
-    const logoSize = 186;
+    const logoW = 168;
+    const logoH = 174;
     if (logo) {
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
-      ctx.drawImage(logo, marginX + 6, kopTop, logoSize, logoSize);
+      ctx.drawImage(logo, marginX + 4, kopTop, logoW, logoH);
     }
 
-    const textCenterX = marginX + logoSize + (contentW - logoSize) / 2 + 12;
+    const headerTextLeft = marginX + logoW + 18;
+    const headerTextCenterX = headerTextLeft + (CANVAS_W - marginX - headerTextLeft) / 2;
     ctx.textAlign = 'center';
 
     // MASJID LITTAQWA
-    ctx.fillStyle = '#0f172a';
-    ctx.font = 'bold 54px Georgia, "Times New Roman", serif';
-    ctx.fillText('MASJID LITTAQWA', textCenterX, kopTop + 56);
+    ctx.fillStyle = '#000000';
+    ctx.font = `bold 52px ${FONT_SERIF}`;
+    ctx.fillText('MASJID LITTAQWA', headerTextCenterX, kopTop + 52);
 
     // Jln. Pembina No.23
-    ctx.fillStyle = '#1e293b';
-    ctx.font = '27px Georgia, "Times New Roman", serif';
-    ctx.fillText('Jln. Pembina No.23', textCenterX, kopTop + 98);
+    ctx.font = `26px ${FONT_SERIF}`;
+    ctx.fillText('Jln. Pembina No.23', headerTextCenterX, kopTop + 92);
 
     // Ds. Plandi, Kec. Jombang, Kab. Jombang
-    ctx.fillStyle = '#0f172a';
-    ctx.font = 'bold 28px Georgia, "Times New Roman", serif';
-    ctx.fillText('Ds. Plandi, Kec. Jombang, Kab. Jombang', textCenterX, kopTop + 136);
+    ctx.font = `bold 27px ${FONT_SERIF}`;
+    ctx.fillText('Ds. Plandi, Kec. Jombang, Kab. Jombang', headerTextCenterX, kopTop + 128);
 
     // No. HP & Email
-    ctx.fillStyle = '#1e293b';
-    ctx.font = '24px Georgia, "Times New Roman", serif';
-    const hpText = 'No. HP: 628563069703  |  Email: ';
-    const emailText = 'masjidlittaqwaplandi@gmail.com';
-    const fullW = ctx.measureText(hpText + emailText).width;
-    const startX = textCenterX - fullW / 2;
+    ctx.font = `23px ${FONT_SERIF}`;
+    const hpPart = 'No. HP: 628563069703  |  Email: ';
+    const emailPart = 'masjidlittaqwaplandi@gmail.com';
+    const combinedW = ctx.measureText(hpPart + emailPart).width;
+    const contactStartX = headerTextCenterX - combinedW / 2;
     ctx.textAlign = 'left';
-    ctx.fillText(hpText, startX, kopTop + 174);
+    ctx.fillStyle = '#000000';
+    ctx.fillText(hpPart, contactStartX, kopTop + 164);
     ctx.fillStyle = '#1d4ed8';
-    ctx.fillText(emailText, startX + ctx.measureText(hpText).width, kopTop + 174);
+    ctx.fillText(emailPart, contactStartX + ctx.measureText(hpPart).width, kopTop + 164);
 
-    // Classic Indonesian Official Double Rule under KOP
-    const lineY = kopTop + logoSize + 18;
-    ctx.fillStyle = '#111827';
-    ctx.fillRect(marginX, lineY, contentW, 5);
-    ctx.fillRect(marginX, lineY + 9, contentW, 2);
+    // Official Double Line beneath KOP (Thick + Thin)
+    const kopLineY = kopTop + logoH + 18;
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(marginX, kopLineY, contentW, 4.5);
+    ctx.fillRect(marginX, kopLineY + 8, contentW, 1.5);
 
-    // Subtle watermark emblem in center background
-    if (logo) {
+    // Very subtle watermark only in Elegan mode
+    if (isElegan && logo) {
       ctx.save();
-      ctx.globalAlpha = 0.045;
-      const wmSize = 460;
-      ctx.drawImage(logo, (CANVAS_W - wmSize) / 2, (CANVAS_H - wmSize) / 2 + 80, wmSize, wmSize);
+      ctx.globalAlpha = 0.035;
+      const wmSize = 440;
+      ctx.drawImage(logo, (CANVAS_W - wmSize) / 2, (CANVAS_H - wmSize) / 2 + 70, wmSize, wmSize);
       ctx.restore();
     }
 
     // ======================================================================
-    // LETTER HEADER META (Nomor, Lampiran, Hal + Tanggal)
+    // 2. NOMOR, LAMPIRAN, PERIHAL (Left) + TANGGAL SURAT (Right)
     // ======================================================================
-    let y = lineY + 56;
+    let y = kopLineY + 56;
+    ctx.fillStyle = '#000000';
+    ctx.font = `25px ${FONT_SERIF}`;
     ctx.textAlign = 'right';
-    ctx.fillStyle = '#1e293b';
-    ctx.font = '25px Georgia, "Times New Roman", serif';
     ctx.fillText(cfg.tanggalSurat || getDefaultDateIndo(), CANVAS_W - marginX, y);
 
     ctx.textAlign = 'left';
     const metaLabelX = marginX;
-    const metaColonX = marginX + 135;
-    const metaValX = marginX + 158;
-    const metaRows = [
-      ['Nomor', cfg.mode === 'kosong' ? '........................................................' : cfg.nomor],
-      ['Lampiran', cfg.mode === 'kosong' ? '........................................................' : cfg.lampiran],
-      ['Perihal', cfg.mode === 'kosong' ? '........................................................' : cfg.perihal]
+    const metaColonX = marginX + 126;
+    const metaValX = marginX + 148;
+    const metaValMaxW = contentW - 430;
+
+    const metaItems = [
+      { label: 'Nomor', val: cfg.mode === 'kosong' ? '................................................' : cfg.nomor, bold: false },
+      { label: 'Lampiran', val: cfg.mode === 'kosong' ? '................................................' : cfg.lampiran, bold: false },
+      { label: 'Perihal', val: cfg.mode === 'kosong' ? '................................................' : cfg.perihal, bold: cfg.mode !== 'kosong' }
     ];
 
-    metaRows.forEach(([label, val], idx) => {
-      const rowY = y + idx * 36;
-      ctx.font = '25px Georgia, "Times New Roman", serif';
-      ctx.fillStyle = '#1e293b';
-      ctx.fillText(label, metaLabelX, rowY);
-      ctx.fillText(':', metaColonX, rowY);
-      ctx.font = idx === 2 && cfg.mode !== 'kosong'
-        ? 'bold 25px Georgia, "Times New Roman", serif'
-        : '25px Georgia, "Times New Roman", serif';
-      const valLines = wrapLines(ctx, val, contentW - 430);
-      ctx.fillText(valLines[0] || '', metaValX, rowY);
+    metaItems.forEach((m) => {
+      ctx.font = `25px ${FONT_SERIF}`;
+      ctx.fillText(m.label, metaLabelX, y);
+      ctx.fillText(':', metaColonX, y);
+      ctx.font = m.bold ? `bold 25px ${FONT_SERIF}` : `25px ${FONT_SERIF}`;
+      const lines = wrapLines(ctx, m.val, metaValMaxW);
+      lines.forEach((ln, idx) => {
+        ctx.fillText(ln, metaValX, y);
+        if (m.bold && idx === 0 && ln) {
+          // Subtle formal underline on Perihal first line
+          const w = ctx.measureText(ln).width;
+          ctx.fillRect(metaValX, y + 4, w, 1.4);
+        }
+        y += 35;
+      });
     });
 
-    y += 146;
+    y += 28;
 
-    // Kepada Yth.
-    ctx.fillStyle = '#1e293b';
-    ctx.font = '25px Georgia, "Times New Roman", serif';
+    // ======================================================================
+    // 3. KEPADA YTH. & ALAMAT TUJUAN (Standard Indonesian Letter Indentation)
+    // ======================================================================
+    ctx.font = `25px ${FONT_SERIF}`;
     ctx.fillText('Kepada Yth.', marginX, y);
-    y += 36;
-    ctx.font = 'bold 26px Georgia, "Times New Roman", serif';
+    y += 35;
+
     if (cfg.mode === 'kosong') {
-      ctx.font = '25px Georgia, "Times New Roman", serif';
       ctx.fillText('Bapak/Ibu/Saudara/i ............................................................', marginX, y);
-      y += 36;
-      ctx.fillText('Di Tempat', marginX, y);
+      y += 35;
+      ctx.fillText('Di', marginX, y);
+      y += 35;
+      ctx.fillText('Tempat', marginX + 38, y);
     } else {
-      const kepadaLines = wrapLines(ctx, cfg.kepada, contentW - 80);
+      ctx.font = `bold 25px ${FONT_SERIF}`;
+      const kepadaLines = wrapLines(ctx, cfg.kepada, contentW - 220);
       kepadaLines.forEach((ln) => {
         ctx.fillText(ln, marginX, y);
-        y += 34;
+        y += 35;
       });
-      ctx.font = '25px Georgia, "Times New Roman", serif';
-      ctx.fillText(`Di ${cfg.diTempat || 'Tempat'}`, marginX, y + 4);
+      ctx.font = `25px ${FONT_SERIF}`;
+      ctx.fillText('Di', marginX, y);
+      y += 35;
+      ctx.fillText(cfg.diTempat || 'Tempat', marginX + 38, y);
     }
 
-    y += 66;
+    y += 62;
 
-    // Salam Pembuka
-    ctx.font = 'italic bold 26px Georgia, "Times New Roman", serif';
-    ctx.fillStyle = '#0d4a2b';
+    // ======================================================================
+    // 4. SALAM PEMBUKA & ISI SURAT (JUSTIFIED)
+    // ======================================================================
+    ctx.font = `italic bold 25px ${FONT_SERIF}`;
+    ctx.fillStyle = isElegan ? '#0d4a2b' : '#000000';
     ctx.fillText(cfg.salamPembuka, marginX, y);
-    y += 46;
+    y += 44;
 
-    // Body Content
-    ctx.fillStyle = '#1e293b';
-    ctx.font = '25px Georgia, "Times New Roman", serif';
+    ctx.fillStyle = '#000000';
+    ctx.font = `25px ${FONT_SERIF}`;
 
     if (cfg.mode === 'kosong') {
-      // Neat dotted writing lines for blank template
       for (let i = 0; i < 11; i += 1) {
         ctx.strokeStyle = '#cbd5e1';
-        ctx.lineWidth = 1.5;
+        ctx.lineWidth = 1.4;
         ctx.setLineDash([4, 6]);
         ctx.beginPath();
         ctx.moveTo(marginX, y + i * 48);
@@ -316,15 +368,17 @@
         ctx.stroke();
       }
       ctx.setLineDash([]);
-      y += 11 * 48 + 30;
+      y += 11 * 48 + 20;
     } else {
-      y = drawWrappedBlock(ctx, cfg.pembuka, marginX, y, contentW, 38, 44);
+      y = drawJustifiedBlock(ctx, cfg.pembuka, marginX, y, contentW, 38, 54);
 
       if (cfg.mode === 'undangan') {
-        y += 12;
-        // Highlighted Event Box
-        const boxX = marginX + 24;
-        const boxW = contentW - 48;
+        y += 10;
+        const detLabelX = marginX + 54;
+        const detColonX = marginX + 245;
+        const detValX = marginX + 270;
+        const detValMaxW = CANVAS_W - marginX - detValX - (isElegan ? 24 : 0);
+
         const details = [
           ['Hari / Tanggal', cfg.hariTanggal],
           ['Waktu', cfg.waktu],
@@ -332,102 +386,94 @@
           ['Acara', cfg.acara]
         ];
 
-        // Calculate box height dynamically
-        ctx.font = 'bold 25px Georgia, "Times New Roman", serif';
-        let estH = 34;
-        details.forEach(([, val]) => {
-          const lines = wrapLines(ctx, val, boxW - 260);
-          estH += Math.max(1, lines.length) * 36 + 8;
-        });
-        estH += 18;
-
-        ctx.fillStyle = '#f4faf6';
-        ctx.strokeStyle = '#c5dfd0';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.roundRect(boxX, y, boxW, estH, 14);
-        ctx.fill();
-        ctx.stroke();
-
-        // Left emerald accent strip inside event box
-        ctx.fillStyle = '#0d4a2b';
-        ctx.beginPath();
-        ctx.roundRect(boxX, y, 8, estH, [14, 0, 0, 14]);
-        ctx.fill();
-
-        let innerY = y + 46;
-        details.forEach(([label, val]) => {
-          ctx.fillStyle = '#1e293b';
-          ctx.font = '25px Georgia, "Times New Roman", serif';
-          ctx.fillText(label, boxX + 28, innerY);
-          ctx.fillText(':', boxX + 205, innerY);
-          ctx.font = 'bold 25px Georgia, "Times New Roman", serif';
-          ctx.fillStyle = '#0b3d22';
-          const lines = wrapLines(ctx, val, boxW - 256);
-          lines.forEach((ln) => {
-            ctx.fillText(ln, boxX + 228, innerY);
-            innerY += 36;
+        if (isElegan) {
+          // Soft subtle emerald highlight box in Elegan mode
+          ctx.font = `bold 25px ${FONT_SERIF}`;
+          let boxH = 30;
+          details.forEach(([, val]) => {
+            const lns = wrapLines(ctx, val, detValMaxW);
+            boxH += Math.max(1, lns.length) * 36 + 6;
           });
-          innerY += 8;
+          boxH += 14;
+
+          ctx.fillStyle = '#f4faf6';
+          ctx.strokeStyle = '#cbe0d2';
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.roundRect(marginX + 24, y - 6, contentW - 48, boxH, 10);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = '#0d4a2b';
+          ctx.fillRect(marginX + 24, y - 6, 6, boxH);
+          y += 34;
+        } else {
+          y += 14;
+        }
+
+        details.forEach(([label, val], idx) => {
+          ctx.fillStyle = '#000000';
+          ctx.font = `25px ${FONT_SERIF}`;
+          ctx.fillText(label, detLabelX, y);
+          ctx.fillText(':', detColonX, y);
+
+          ctx.font = idx === 3 ? `bold 25px ${FONT_SERIF}` : `25px ${FONT_SERIF}`;
+          const lines = wrapLines(ctx, val, detValMaxW);
+          lines.forEach((ln) => {
+            ctx.fillText(ln, detValX, y);
+            y += 36;
+          });
+          y += 6;
         });
 
-        y += estH + 34;
+        y += isElegan ? 26 : 18;
       } else {
-        y += 18;
+        y += 16;
       }
 
-      // Penutup
-      ctx.fillStyle = '#1e293b';
-      ctx.font = '25px Georgia, "Times New Roman", serif';
-      y = drawWrappedBlock(ctx, cfg.penutup, marginX, y, contentW, 38, 44);
+      // Penutup (Justified)
+      ctx.fillStyle = '#000000';
+      ctx.font = `25px ${FONT_SERIF}`;
+      y = drawJustifiedBlock(ctx, cfg.penutup, marginX, y, contentW, 38, 54);
     }
 
     // Salam Penutup
     y += 10;
-    ctx.font = 'italic bold 26px Georgia, "Times New Roman", serif';
-    ctx.fillStyle = '#0d4a2b';
-    ctx.fillText(cfg.salamPenutup, marginX, Math.min(y, CANVAS_H - 360));
+    ctx.font = `italic bold 25px ${FONT_SERIF}`;
+    ctx.fillStyle = isElegan ? '#0d4a2b' : '#000000';
+    ctx.fillText(cfg.salamPenutup, marginX, Math.min(y, CANVAS_H - 395));
 
     // ======================================================================
-    // SIGNATURES SECTION (Ketua & Sekretaris Takmir Masjid Littaqwa)
+    // 5. BLOK TANDA TANGAN RESMI TAKMIR MASJID LITTAQWA
     // ======================================================================
-    const sigTop = Math.max(Math.min(y + 72, CANVAS_H - 295), CANVAS_H - 335);
+    const sigTop = Math.max(Math.min(y + 68, CANVAS_H - 335), CANVAS_H - 365);
     ctx.textAlign = 'center';
-    ctx.fillStyle = '#1e293b';
-    ctx.font = 'bold 24px Georgia, "Times New Roman", serif';
-    ctx.fillText('Pengurus Takmir Masjid Littaqwa Plandi - Jombang', CANVAS_W / 2, sigTop);
+    ctx.fillStyle = '#000000';
+    ctx.font = `bold 25px ${FONT_SERIF}`;
+    ctx.fillText('Pengurus Takmir Masjid Littaqwa', CANVAS_W / 2, sigTop);
+    ctx.font = `24px ${FONT_SERIF}`;
+    ctx.fillText('Plandi - Jombang', CANVAS_W / 2, sigTop + 32);
 
-    const leftColX = marginX + contentW * 0.25;
-    const rightColX = marginX + contentW * 0.75;
+    const leftColX = marginX + contentW * 0.23;
+    const rightColX = marginX + contentW * 0.77;
 
-    ctx.font = '24px Georgia, "Times New Roman", serif';
-    ctx.fillText('Ketua Takmir,', leftColX, sigTop + 44);
-    ctx.fillText('Sekretaris,', rightColX, sigTop + 44);
+    ctx.font = `25px ${FONT_SERIF}`;
+    ctx.fillText('Ketua Takmir,', leftColX, sigTop + 82);
+    ctx.fillText('Sekretaris,', rightColX, sigTop + 82);
 
-    // Signature Names
-    const nameY = sigTop + 178;
-    ctx.font = 'bold 25px Georgia, "Times New Roman", serif';
-    ctx.fillStyle = '#0f172a';
-    ctx.fillText(cfg.ketua || 'Ali Imron, M.Pd.I', leftColX, nameY);
-    ctx.fillText(cfg.sekretaris || "Afif Ma'shum, M.Pd", rightColX, nameY);
+    // Ample space for wet signature & official mosque stamp
+    const nameY = sigTop + 224;
+    ctx.font = `bold 25px ${FONT_SERIF}`;
+    ctx.fillStyle = '#000000';
+    const ketuaName = cfg.ketua || 'Ali Imron, M.Pd.I';
+    const sekName = cfg.sekretaris || "Afif Ma'shum, M.Pd";
+    ctx.fillText(ketuaName, leftColX, nameY);
+    ctx.fillText(sekName, rightColX, nameY);
 
-    // Underlines below names
-    const kW = Math.max(220, ctx.measureText(cfg.ketua || 'Ali Imron, M.Pd.I').width + 20);
-    const sW = Math.max(220, ctx.measureText(cfg.sekretaris || "Afif Ma'shum, M.Pd").width + 20);
-    ctx.fillStyle = '#0f172a';
-    ctx.fillRect(leftColX - kW / 2, nameY + 7, kW, 2);
-    ctx.fillRect(rightColX - sW / 2, nameY + 7, sW, 2);
-
-    // Subtle footer strip at bottom of sheet
-    ctx.fillStyle = '#64748b';
-    ctx.font = 'italic 19px Georgia, "Times New Roman", serif';
-    ctx.fillText(
-      'Masjid Littaqwa, Plandi - Jombang  •  “Masjid Makmur, Umat Sejahtera”  •  masjidlittaqwa.my.id',
-      CANVAS_W / 2,
-      CANVAS_H - 58
-    );
-    ctx.fillStyle = '#c89b2a';
-    ctx.fillRect(36, CANVAS_H - 42, CANVAS_W - 72, 6);
+    // Crisp formal underlines matching name width
+    const kW = Math.max(220, ctx.measureText(ketuaName).width + 16);
+    const sW = Math.max(220, ctx.measureText(sekName).width + 16);
+    ctx.fillRect(leftColX - kW / 2, nameY + 6, kW, 1.8);
+    ctx.fillRect(rightColX - sW / 2, nameY + 6, sW, 1.8);
   }
 
   async function downloadPng(config = {}, filename = '') {

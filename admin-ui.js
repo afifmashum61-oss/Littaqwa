@@ -735,13 +735,20 @@
 
         <div class="letter-studio">
           <form class="admin-card-panel admin-form-grid" id="formLetterStudio">
-            <div class="admin-grid-2">
+            <div class="admin-grid-3">
               <div class="admin-field">
                 <label>Jenis Template</label>
                 <select name="mode" id="letterModeSelect">
-                  <option value="undangan" selected>Undangan Resmi (Dengan Jadwal Acara)</option>
-                  <option value="surat">Surat Edaran / Pemberitahuan Resmi</option>
-                  <option value="kosong">Template Kosong (Hanya Kop &amp; Kerangka)</option>
+                  <option value="undangan" selected>Undangan Resmi</option>
+                  <option value="surat">Surat Edaran / Pemberitahuan</option>
+                  <option value="kosong">Template Kosong (Kop &amp; Kerangka)</option>
+                </select>
+              </div>
+              <div class="admin-field">
+                <label>Gaya Tampilan Surat</label>
+                <select name="style">
+                  <option value="formal" selected>Resmi Klasik (Putih Bersih A4)</option>
+                  <option value="elegan">Elegan Berbingkai (Share WA)</option>
                 </select>
               </div>
               <div class="admin-field">
@@ -1409,6 +1416,7 @@
         const fd = new FormData(formStudio);
         return {
           mode: String(fd.get('mode') || 'undangan'),
+          style: String(fd.get('style') || 'formal'),
           tanggalSurat: String(fd.get('tanggalSurat') || '').trim(),
           nomor: String(fd.get('nomor') || '').trim(),
           lampiran: String(fd.get('lampiran') || '-').trim(),
