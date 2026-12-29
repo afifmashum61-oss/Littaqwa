@@ -496,11 +496,14 @@
     return { firebaseReady };
   }
 
-  async function login(email, password) {
-    const cleanEmail = String(email || '').trim();
+  async function login(emailOrUsername, password) {
+    let cleanEmail = String(emailOrUsername || '').trim();
     const cleanPass = String(password || '');
     if (!cleanEmail || !cleanPass) {
-      throw new Error('Email dan kata sandi wajib diisi.');
+      throw new Error('Username/Email dan kata sandi wajib diisi.');
+    }
+    if (!cleanEmail.includes('@')) {
+      cleanEmail = `${cleanEmail.toLowerCase()}@masjidlittaqwa.my.id`;
     }
 
     if (firebaseReady && firebaseAuth) {

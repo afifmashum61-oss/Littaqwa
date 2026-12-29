@@ -116,8 +116,8 @@
 
             <form class="admin-login-form" id="adminLoginForm">
               <div class="admin-field">
-                <label for="adminEmail">Email Admin</label>
-                <input type="email" id="adminEmail" required placeholder="admin@masjidlittaqwa.my.id" autocomplete="username" />
+                <label for="adminEmail">Username atau Email Admin</label>
+                <input type="text" id="adminEmail" required placeholder="admin atau admin@masjidlittaqwa.my.id" autocomplete="username" />
               </div>
               <div class="admin-field">
                 <label for="adminPassword">Kata Sandi</label>
