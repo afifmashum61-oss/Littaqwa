@@ -26,6 +26,32 @@
   ];
 
   let activeSection = 'overview';
+  let autoSaveTimer = null;
+
+  function formatSavedTime(iso) {
+    if (!iso) return 'Auto-Save Firebase Aktif';
+    try {
+      const d = new Date(iso);
+      return `Tersimpan otomatis ${d.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' })} WIB`;
+    } catch (_) {
+      return 'Tersimpan otomatis di Firebase';
+    }
+  }
+
+  function updateAutoSaveBadge(state, detail, lastSavedAt) {
+    const badge = document.getElementById('adminAutoSaveBadge');
+    if (!badge) return;
+    badge.className = `admin-autosave-badge is-${state || 'idle'}`;
+    if (state === 'saving') {
+      badge.innerHTML = '<span class="autosave-spinner"></span> Menyimpan ke Firebase...';
+    } else if (state === 'error') {
+      badge.textContent = `Gagal simpan: ${detail || 'Periksa koneksi'}`;
+    } else if (state === 'saved') {
+      badge.textContent = `✓ ${detail || 'Tersimpan otomatis di Firebase'}`;
+    } else {
+      badge.textContent = `✓ ${formatSavedTime(lastSavedAt)}`;
+    }
+  }
 
   function esc(val) {
     return String(val ?? '')
@@ -65,9 +91,9 @@
     return (err && err.message) || 'Gagal login. Periksa koneksi internet Anda.';
   }
 
-  function renderAdminBar(user, navigateFn) {
+  function renderAdminBar(user, navigateFn, activePageKey = 'beranda') {
     let bar = document.getElementById('adminStatusBar');
-    if (!user) {
+    if (!user || activePageKey === 'login') {
       if (bar) bar.remove();
       return;
     }
@@ -75,26 +101,24 @@
       bar = document.createElement('div');
       bar.id = 'adminStatusBar';
       bar.className = 'admin-status-bar';
-      document.body.prepend(bar);
+      document.body.appendChild(bar);
     }
-    const modeLabel = user.mode === 'firebase' ? 'Firebase Cloud Aktif' : 'Mode Preview Lokal';
+    const modeLabel = user.mode === 'firebase' ? 'Firebase Auto-Save' : 'Preview Lokal';
     bar.innerHTML = `
       <div class="container admin-status-inner">
         <div class="admin-status-left">
           <span class="admin-dot ${user.mode === 'firebase' ? 'is-cloud' : 'is-local'}"></span>
-          <strong>Mode Admin:</strong>
+          <strong>Admin:</strong>
           <span>${esc(user.email)}</span>
           <span class="admin-mode-badge">${modeLabel}</span>
         </div>
         <div class="admin-status-actions">
-          <button type="button" class="admin-bar-btn" id="adminBarDashboardBtn">Dashboard Admin</button>
-          <button type="button" class="admin-bar-btn is-ghost" id="adminBarPublicBtn">Lihat Web Publik</button>
+          <button type="button" class="admin-bar-btn" id="adminBarDashboardBtn">Masuk Dashboard Admin</button>
           <button type="button" class="admin-bar-btn is-danger" id="adminBarLogoutBtn">Keluar</button>
         </div>
       </div>
     `;
     bar.querySelector('#adminBarDashboardBtn').addEventListener('click', () => navigateFn('login'));
-    bar.querySelector('#adminBarPublicBtn').addEventListener('click', () => navigateFn('beranda'));
     bar.querySelector('#adminBarLogoutBtn').addEventListener('click', async () => {
       await window.LITTAQWA_CMS.logout();
       showToast('Anda telah keluar dari mode Admin.', 'info');
@@ -225,10 +249,11 @@
         </div>
 
         <div class="admin-card-panel">
-          <h3>Sinkronisasi &amp; Cadangan Data</h3>
-          <p class="admin-help">Kelola sinkronisasi Cloud Firestore, unduh backup JSON, atau pulihkan data bawaan.</p>
+          <h3>Penyimpanan Otomatis Firebase &amp; Cadangan Data</h3>
+          <p class="admin-help">
+            <strong>Auto-Save Aktif:</strong> Setiap perubahan yang Anda ketik atau simpan di menu mana pun otomatis langsung tersimpan ke <strong>Cloud Firestore</strong> dan seketika tampil di seluruh HP &amp; laptop pengunjung tanpa perlu menekan tombol sinkronisasi.
+          </p>
           <div class="admin-btn-row">
-            <button type="button" class="btn-admin-primary" id="btnSyncCloud">Simpan &amp; Sinkronkan Semua Data Sekarang</button>
             <button type="button" class="btn-admin-outline" id="btnExportJson">Unduh Backup (JSON)</button>
             <label class="btn-admin-outline admin-file-label">
               Impor Backup (JSON)
@@ -804,10 +829,34 @@
     `;
   }
 
+  async function saveSilent(nextData) {
+    try {
+      await window.LITTAQWA_CMS.saveData(nextData);
+    } catch (err) {
+      showToast((err && err.message) || 'Gagal menyimpan otomatis ke Firebase.', 'error');
+    }
+  }
+
+  function attachAutoSave(formEl, buildNextDataFn) {
+    if (!formEl) return;
+    const schedule = () => {
+      updateAutoSaveBadge('saving');
+      window.clearTimeout(autoSaveTimer);
+      autoSaveTimer = window.setTimeout(async () => {
+        const nextData = buildNextDataFn();
+        if (nextData) {
+          await saveSilent(nextData);
+        }
+      }, 850);
+    };
+    formEl.addEventListener('input', schedule);
+    formEl.addEventListener('change', schedule);
+  }
+
   async function saveAndRefresh(nextData, container, navigateFn, successMsg) {
     try {
       const res = await window.LITTAQWA_CMS.saveData(nextData);
-      const suffix = res.synced === 'firebase' ? ' (Tersimpan ke Cloud Firestore)' : ' (Tersimpan di Preview Lokal)';
+      const suffix = res.synced === 'firebase' ? ' (Otomatis tersimpan di Firebase)' : ' (Preview Lokal)';
       showToast(successMsg + suffix, 'success');
       renderAdminWorkspace(container, navigateFn);
     } catch (err) {
@@ -1030,18 +1079,23 @@
       });
     }
 
-    // Keuangan events
+    // Keuangan events (with live auto-save on typing!)
     const formKeuMeta = container.querySelector('#formKeuanganMeta');
     if (formKeuMeta) {
-      formKeuMeta.addEventListener('submit', async (e) => {
-        e.preventDefault();
+      const buildKeuMeta = () => {
         const fd = new FormData(formKeuMeta);
         const next = cms.deepClone(cms.getData());
         next.keuangan.periode = String(fd.get('periode')).trim();
         next.keuangan.updated = String(fd.get('updated')).trim();
         next.keuangan.saldoAwal = Number(fd.get('saldoAwal')) || 0;
         next.keuangan.saldoAwalNote = String(fd.get('saldoAwalNote') || '').trim();
-        await saveAndRefresh(next, container, navigateFn, 'Pengaturan kas berhasil disimpan!');
+        return next;
+      };
+      attachAutoSave(formKeuMeta, buildKeuMeta);
+      formKeuMeta.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        window.clearTimeout(autoSaveTimer);
+        await saveAndRefresh(buildKeuMeta(), container, navigateFn, 'Pengaturan kas berhasil disimpan!');
       });
     }
 
@@ -1072,11 +1126,10 @@
       });
     });
 
-    // Takmir events
+    // Takmir events (with live auto-save!)
     const formTakmir = container.querySelector('#formTakmir');
     if (formTakmir) {
-      formTakmir.addEventListener('submit', async (e) => {
-        e.preventDefault();
+      const buildTakmirData = () => {
         const fd = new FormData(formTakmir);
         const parseMembers = (raw, startNo) => {
           let counter = startNo;
@@ -1112,15 +1165,20 @@
             anggota: members
           };
         });
-        await saveAndRefresh(next, container, navigateFn, 'Struktur Kepengurusan Takmir berhasil diperbarui!');
+        return next;
+      };
+      attachAutoSave(formTakmir, buildTakmirData);
+      formTakmir.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        window.clearTimeout(autoSaveTimer);
+        await saveAndRefresh(buildTakmirData(), container, navigateFn, 'Struktur Kepengurusan Takmir berhasil diperbarui!');
       });
     }
 
-    // Imam events
+    // Imam events (with live auto-save!)
     const formImam = container.querySelector('#formImam');
     if (formImam) {
-      formImam.addEventListener('submit', async (e) => {
-        e.preventDefault();
+      const buildImamData = () => {
         const fd = new FormData(formImam);
         const next = cms.deepClone(cms.getData());
         next.imam = next.imam.map((row, idx) =>
@@ -1129,7 +1187,13 @@
             muadzin: String(fd.get(`muadzin_${idx}`) || row.muadzin).trim()
           })
         );
-        await saveAndRefresh(next, container, navigateFn, 'Jadwal Imam 5 Waktu berhasil disimpan!');
+        return next;
+      };
+      attachAutoSave(formImam, buildImamData);
+      formImam.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        window.clearTimeout(autoSaveTimer);
+        await saveAndRefresh(buildImamData(), container, navigateFn, 'Jadwal Imam 5 Waktu berhasil disimpan!');
       });
     }
 
@@ -1232,11 +1296,10 @@
       });
     });
 
-    // Profil & Sejarah events
+    // Profil & Sejarah events (with live auto-save!)
     const formProfil = container.querySelector('#formProfil');
     if (formProfil) {
-      formProfil.addEventListener('submit', async (e) => {
-        e.preventDefault();
+      const buildProfilData = () => {
         const fd = new FormData(formProfil);
         const next = cms.deepClone(cms.getData());
         next.profil.lead = String(fd.get('lead')).trim();
@@ -1258,15 +1321,20 @@
           }
           return updated;
         });
-        await saveAndRefresh(next, container, navigateFn, 'Profil & Sejarah Masjid berhasil diperbarui!');
+        return next;
+      };
+      attachAutoSave(formProfil, buildProfilData);
+      formProfil.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        window.clearTimeout(autoSaveTimer);
+        await saveAndRefresh(buildProfilData(), container, navigateFn, 'Profil & Sejarah Masjid berhasil diperbarui!');
       });
     }
 
-    // Settings / Kontak events
+    // Settings / Kontak events (with live auto-save!)
     const formSettings = container.querySelector('#formSettings');
     if (formSettings) {
-      formSettings.addEventListener('submit', async (e) => {
-        e.preventDefault();
+      const buildSettingsData = () => {
         const fd = new FormData(formSettings);
         const next = cms.deepClone(cms.getData());
         Object.assign(next.settings, {
@@ -1281,7 +1349,13 @@
           facebookUrl: String(fd.get('facebookUrl') || '#facebook').trim(),
           instagramUrl: String(fd.get('instagramUrl') || '#instagram').trim()
         });
-        await saveAndRefresh(next, container, navigateFn, 'Pengaturan & Kontak berhasil diperbarui!');
+        return next;
+      };
+      attachAutoSave(formSettings, buildSettingsData);
+      formSettings.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        window.clearTimeout(autoSaveTimer);
+        await saveAndRefresh(buildSettingsData(), container, navigateFn, 'Pengaturan & Kontak berhasil diperbarui!');
       });
     }
   }
@@ -1293,7 +1367,9 @@
       return;
     }
 
-    const data = window.LITTAQWA_CMS.getData();
+    const cms = window.LITTAQWA_CMS;
+    const data = cms.getData();
+    const isFb = cms.isFirebaseReady();
     const sidebarNav = ADMIN_SECTIONS.map(
       (sec) => `
         <button type="button" class="admin-nav-btn${sec.id === activeSection ? ' active' : ''}" data-admin-sec="${sec.id}">
@@ -1311,12 +1387,13 @@
               <span aria-hidden="true">/</span>
               <span class="current">Dashboard Admin</span>
             </nav>
-            <h1>Dashboard Admin Masjid Littaqwa</h1>
-            <p>Masuk sebagai <strong>${esc(user.email)}</strong> &middot; Kelola seluruh konten menu portal secara langsung.</p>
+            <h1>Dashboard Admin E-Littaqwa</h1>
+            <p>Masuk sebagai <strong>${esc(user.email)}</strong> &middot; Semua perubahan otomatis tersimpan ke Firebase Cloud.</p>
           </div>
-          <div class="subpage-hero-actions admin-hero-btns">
-            <button type="button" class="btn-back-home" id="adminViewSiteBtn">Lihat Web Publik</button>
-            <button type="button" class="btn-back-home is-logout" id="adminLogoutBtn">Keluar</button>
+          <div class="subpage-hero-actions">
+            <span class="admin-autosave-badge is-${cms.getSaveState()}" id="adminAutoSaveBadge">
+              &check; ${isFb ? formatSavedTime(cms.getLastSavedAt()) : 'Mode Preview Lokal'}
+            </span>
           </div>
         </div>
       </div>
@@ -1326,24 +1403,58 @@
           <aside class="admin-sidebar" aria-label="Menu Pengelolaan Admin">
             <div class="admin-sidebar-title">Menu Pengolahan</div>
             <div class="admin-sidebar-list">${sidebarNav}</div>
+
+            <!-- Tombol Masuk Web Publik & Keluar di Bagian Bawah Menu -->
+            <div class="admin-sidebar-footer">
+              <div class="admin-sidebar-account">
+                <span class="admin-dot ${isFb ? 'is-cloud' : 'is-local'}"></span>
+                <span class="admin-sidebar-email">${esc(user.email)}</span>
+              </div>
+              <button type="button" class="admin-side-action is-enter" id="adminViewSiteBtn">
+                <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 2.3 2.5 8.6a.8.8 0 0 0 .5 1.4H4.5v6.8c0 .7.5 1.2 1.2 1.2h3.1v-4.6h2.4V18h3.1c.7 0 1.2-.5 1.2-1.2V10H17a.8.8 0 0 0 .5-1.4L10 2.3Z"/></svg>
+                <span>Masuk Web Publik</span>
+              </button>
+              <button type="button" class="admin-side-action is-logout" id="adminLogoutBtn">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H4.5A1.5 1.5 0 0 0 3 4.5v11A1.5 1.5 0 0 0 4.5 17H8M13 14l4-4-4-4M17 10H8"/></svg>
+                <span>Keluar Admin</span>
+              </button>
+            </div>
           </aside>
+
           <div class="admin-main">
             ${renderSectionBody(activeSection, data)}
+
+            <!-- Bar Aksi Bawah khusus tampilan Mobile -->
+            <div class="admin-mobile-footer-actions">
+              <button type="button" class="admin-side-action is-enter" id="adminMobileViewSiteBtn">
+                <span>Masuk Web Publik</span>
+              </button>
+              <button type="button" class="admin-side-action is-logout" id="adminMobileLogoutBtn">
+                <span>Keluar Admin</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
     `;
 
-    container.querySelector('#adminCrumbHome').addEventListener('click', (e) => {
-      e.preventDefault();
-      navigateFn('beranda');
-    });
-    container.querySelector('#adminViewSiteBtn').addEventListener('click', () => navigateFn('beranda'));
-    container.querySelector('#adminLogoutBtn').addEventListener('click', async () => {
+    const doViewSite = () => navigateFn('beranda');
+    const doLogout = async () => {
       await window.LITTAQWA_CMS.logout();
       showToast('Anda telah keluar dari Dashboard Admin.', 'info');
       renderLoginView(container, navigateFn);
+    };
+
+    container.querySelector('#adminCrumbHome').addEventListener('click', (e) => {
+      e.preventDefault();
+      doViewSite();
     });
+    container.querySelector('#adminViewSiteBtn').addEventListener('click', doViewSite);
+    container.querySelector('#adminLogoutBtn').addEventListener('click', doLogout);
+    const mobView = container.querySelector('#adminMobileViewSiteBtn');
+    const mobLogout = container.querySelector('#adminMobileLogoutBtn');
+    if (mobView) mobView.addEventListener('click', doViewSite);
+    if (mobLogout) mobLogout.addEventListener('click', doLogout);
 
     container.querySelectorAll('[data-admin-sec]').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -1353,6 +1464,12 @@
     });
 
     bindSectionEvents(container, navigateFn);
+  }
+
+  if (window.LITTAQWA_CMS && window.LITTAQWA_CMS.onSaveStateChange) {
+    window.LITTAQWA_CMS.onSaveStateChange(({ state, detail, lastSavedAt }) => {
+      updateAutoSaveBadge(state, detail, lastSavedAt);
+    });
   }
 
   window.LITTAQWA_ADMIN_UI = {

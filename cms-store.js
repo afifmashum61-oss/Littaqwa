@@ -399,8 +399,21 @@
   let firebaseAuth = null;
   let firebaseDb = null;
   let unsubSnapshot = null;
+  let cloudDocExists = null;
+  let lastSavedAt = null;
+  let saveState = 'idle'; // 'idle' | 'saving' | 'saved' | 'error'
   const dataListeners = new Set();
   const authListeners = new Set();
+  const saveStateListeners = new Set();
+
+  function notifySaveState(state, detail = '') {
+    saveState = state;
+    saveStateListeners.forEach((fn) => {
+      try {
+        fn({ state, detail, lastSavedAt });
+      } catch (_) {}
+    });
+  }
 
   function notifyData() {
     dataListeners.forEach((fn) => {
@@ -453,27 +466,60 @@
         firebaseDb = window.firebase.firestore();
         firebaseReady = true;
 
-        firebaseAuth.onAuthStateChanged((user) => {
+        firebaseAuth.onAuthStateChanged(async (user) => {
           currentUser = user
             ? { email: user.email, uid: user.uid, mode: 'firebase' }
             : null;
           notifyAuth();
+          // Automatically seed initial data to Cloud Firestore on first Admin login if empty
+          if (user && cloudDocExists === false) {
+            try {
+              await saveData(currentData);
+            } catch (seedErr) {
+              console.warn('Auto-seed Firestore notice:', seedErr && seedErr.message ? seedErr.message : seedErr);
+            }
+          }
         });
 
-        // Subscribe real-time to Cloud Firestore so all visitors see updates instantly
+        // Subscribe real-time to Cloud Firestore so all devices see updates immediately
         const docRef = firebaseDb.collection(FIRESTORE_COLLECTION).doc(FIRESTORE_DOC);
         unsubSnapshot = docRef.onSnapshot(
-          (snap) => {
+          async (snap) => {
             if (snap.exists) {
-              currentData = mergeWithDefaults(snap.data());
+              cloudDocExists = true;
+              const raw = snap.data();
+              if (raw && raw._updatedAt) lastSavedAt = raw._updatedAt;
+              currentData = mergeWithDefaults(raw);
               saveLocalData(currentData);
               notifyData();
+            } else {
+              cloudDocExists = false;
+              if (firebaseAuth && firebaseAuth.currentUser) {
+                try {
+                  await saveData(currentData);
+                } catch (_) {}
+              }
             }
           },
           (err) => {
             console.warn('Firestore snapshot notice:', err && err.message ? err.message : err);
           }
         );
+
+        // Force fresh server fetch on boot so new/cached devices always get latest cloud data
+        docRef
+          .get({ source: 'server' })
+          .then((snap) => {
+            if (snap.exists) {
+              cloudDocExists = true;
+              const raw = snap.data();
+              if (raw && raw._updatedAt) lastSavedAt = raw._updatedAt;
+              currentData = mergeWithDefaults(raw);
+              saveLocalData(currentData);
+              notifyData();
+            }
+          })
+          .catch(() => {});
       } catch (err) {
         console.error('Firebase init failed, using local fallback:', err);
         firebaseReady = false;
@@ -548,18 +594,31 @@
 
     if (firebaseReady && firebaseDb) {
       if (!firebaseAuth || !firebaseAuth.currentUser) {
+        notifySaveState('error', 'Sesi login Firebase belum aktif.');
         throw new Error('Sesi login Firebase belum aktif. Silakan login kembali.');
       }
-      const docRef = firebaseDb.collection(FIRESTORE_COLLECTION).doc(FIRESTORE_DOC);
-      await docRef.set(
-        Object.assign({}, currentData, {
-          _updatedAt: new Date().toISOString(),
-          _updatedBy: firebaseAuth.currentUser.email || 'admin'
-        })
-      );
-      return { synced: 'firebase' };
+      notifySaveState('saving', 'Menyimpan otomatis ke Firebase...');
+      try {
+        const nowIso = new Date().toISOString();
+        const docRef = firebaseDb.collection(FIRESTORE_COLLECTION).doc(FIRESTORE_DOC);
+        await docRef.set(
+          Object.assign({}, currentData, {
+            _updatedAt: nowIso,
+            _updatedBy: firebaseAuth.currentUser.email || 'admin'
+          })
+        );
+        cloudDocExists = true;
+        lastSavedAt = nowIso;
+        notifySaveState('saved', 'Tersimpan otomatis di Firebase');
+        return { synced: 'firebase' };
+      } catch (err) {
+        notifySaveState('error', (err && err.message) || 'Gagal menyimpan ke Firebase');
+        throw err;
+      }
     }
 
+    lastSavedAt = new Date().toISOString();
+    notifySaveState('saved', 'Tersimpan di Preview Lokal');
     return { synced: 'local' };
   }
 
@@ -600,6 +659,8 @@
     getData: () => currentData,
     getDefaults: () => deepClone(DEFAULT_CMS_DATA),
     getUser: () => currentUser,
+    getLastSavedAt: () => lastSavedAt,
+    getSaveState: () => saveState,
     isFirebaseConfigured,
     isFirebaseReady: () => firebaseReady,
     getKeuanganSummary,
@@ -613,6 +674,10 @@
     onAuthChange: (fn) => {
       authListeners.add(fn);
       return () => authListeners.delete(fn);
+    },
+    onSaveStateChange: (fn) => {
+      saveStateListeners.add(fn);
+      return () => saveStateListeners.delete(fn);
     },
     destroy: () => {
       if (unsubSnapshot) unsubSnapshot();

@@ -4641,13 +4641,19 @@ a {
    ADMIN LOGIN (/login) & FULL CMS DASHBOARD STYLES
    ========================================================================== */
 
+/* Compact floating Admin bottom bar when browsing public site */
 .admin-status-bar {
-  background: linear-gradient(90deg, #072d18 0%, #0d4527 100%);
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(8, 45, 24, 0.96);
+  backdrop-filter: blur(8px);
   color: #f4f8f5;
-  border-bottom: 1.5px solid #d9b44a;
+  border-top: 2px solid #d9b44a;
+  box-shadow: 0 -8px 26px rgba(6, 32, 17, 0.25);
   font-size: 12.6px;
-  position: relative;
-  z-index: 60;
+  z-index: 95;
 }
 
 .admin-status-inner {
@@ -4819,17 +4825,124 @@ a {
 }
 
 /* Admin Workspace Layout */
-.admin-hero-btns {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
+.admin-hero {
+  padding: 58px 0 24px;
 }
 
-.btn-back-home.is-logout {
-  background: rgba(220, 38, 38, 0.2);
-  border-color: rgba(252, 165, 165, 0.55);
+.admin-hero h1 {
+  font-size: 31px;
+}
+
+.admin-autosave-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(232, 204, 118, 0.55);
+  color: #f9ebc0;
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.admin-autosave-badge.is-saving {
+  background: rgba(251, 191, 36, 0.22);
+  border-color: #fcd34d;
+  color: #fef3c7;
+}
+
+.admin-autosave-badge.is-saved {
+  background: rgba(52, 211, 153, 0.2);
+  border-color: #6ee7b7;
+  color: #d1fae5;
+}
+
+.admin-autosave-badge.is-error {
+  background: rgba(239, 68, 68, 0.25);
+  border-color: #fca5a5;
   color: #fee2e2;
+}
+
+.autosave-spinner {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid rgba(254, 243, 199, 0.35);
+  border-top-color: #fef3c7;
+  animation: gentleSunSpin 0.8s linear infinite;
+}
+
+.admin-sidebar-footer {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1.5px solid #e4eee8;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.admin-sidebar-account {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px 6px;
+  font-size: 11.8px;
+  font-weight: 600;
+  color: #3d5a4a;
+}
+
+.admin-sidebar-email {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-side-action {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: 11px;
+  font-size: 13px;
+  font-weight: 700;
   cursor: pointer;
+  transition: transform 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.admin-side-action svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.admin-side-action.is-enter {
+  border: 1.4px solid #166038;
+  background: #eff8f2;
+  color: #0d4a2b;
+}
+
+.admin-side-action.is-enter:hover {
+  background: #dff1e5;
+  transform: translateY(-1px);
+}
+
+.admin-side-action.is-logout {
+  border: 1.4px solid #ef4444;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.admin-side-action.is-logout:hover {
+  background: #fee2e2;
+  transform: translateY(-1px);
+}
+
+.admin-mobile-footer-actions {
+  display: none;
 }
 
 .admin-shell {
@@ -5268,6 +5381,19 @@ a {
     border: 1px solid #d9e6de;
     padding: 7px 13px;
     font-size: 12.6px;
+  }
+
+  .admin-sidebar-footer {
+    display: none;
+  }
+
+  .admin-mobile-footer-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 8px;
+    padding-top: 14px;
+    border-top: 1px solid #d9e6de;
   }
 
   .admin-stats-grid {

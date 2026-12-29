@@ -1463,6 +1463,7 @@ document.addEventListener('DOMContentLoaded', () => {
       setActiveNavGroup('beranda');
       document.title = 'E-Littaqwa';
       updateBrowserUrl('beranda', options.fromUrl);
+      adminUi.renderAdminBar(cms.getUser(), navigateTo, 'beranda');
       window.scrollTo({ top: 0, behavior: options.instant ? 'auto' : 'smooth' });
       return;
     }
@@ -1477,6 +1478,7 @@ document.addEventListener('DOMContentLoaded', () => {
       setActiveNavGroup('');
       document.title = 'Login Admin | E-Littaqwa';
       updateBrowserUrl('login', options.fromUrl);
+      adminUi.renderAdminBar(cms.getUser(), navigateTo, 'login');
       adminUi.render(pageView, navigateTo);
       window.scrollTo({ top: 0, behavior: options.instant ? 'auto' : 'smooth' });
       return;
@@ -1572,6 +1574,7 @@ document.addEventListener('DOMContentLoaded', () => {
     updateBrowserUrl(key, options.fromUrl);
 
     bindSubpageInteractions();
+    adminUi.renderAdminBar(cms.getUser(), navigateTo, key);
     const activeTab = pageView.querySelector('.subpage-tab.active');
     if (activeTab && typeof activeTab.scrollIntoView === 'function') {
       window.requestAnimationFrame(() => {
@@ -1668,7 +1671,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   cms.onAuthChange((user) => {
-    adminUi.renderAdminBar(user, navigateTo);
+    adminUi.renderAdminBar(user, navigateTo, activePageKey);
     if (activePageKey === 'login') {
       adminUi.render(pageView, navigateTo);
     }
