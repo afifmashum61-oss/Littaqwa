@@ -5,7 +5,7 @@
 // Firebase Authentication + Firestore Security Rules (lihat file firestore.rules).
 
 window.FIREBASE_CONFIG = {
-  apiKey: "AIzaSyCR7eLEX4Pd2SIjebL-I-XyBsG3ywgUl0A",
+  apiKey: "AIzaSyCR7elEX4Pd2SIjebL-I-XyBsG3ywgUl0A",
   authDomain: "littaqwa-31cf9.firebaseapp.com",
   projectId: "littaqwa-31cf9",
   storageBucket: "littaqwa-31cf9.firebasestorage.app",
