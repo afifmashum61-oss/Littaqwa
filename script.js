@@ -1,267 +1,7 @@
 // ==========================================================================
 // Masjid Littaqwa, Plandi - Jombang — Professional Multi-View Portal Logic
+// Connected dynamically to window.LITTAQWA_CMS (Firebase Auth + Firestore)
 // ==========================================================================
-
-const KEGIATAN_SLIDES = [
-  {
-    day: 'Rabu',
-    num: '28',
-    month: 'Jan',
-    title: "Kajian Tafsir\nAl-Qur'an",
-    time: '19:30 WIB',
-    location: 'Masjid Littaqwa',
-    desc: 'Mari hadir dan ikuti kajian rutin bersama ustadz pilihan.',
-    img: 'assets/kajian-quran.jpg',
-    ustadz: 'Drs. Lukman Hakim, M.Pd.I',
-    kategori: 'Kajian Rutin',
-    detail:
-      "Kajian rutin tafsir Al-Qur'an membahas Surat Al-Baqarah ayat 183–187 sebagai persiapan menyambut bulan suci Ramadhan. Terbuka untuk jamaah putra dan putri."
-  },
-  {
-    day: 'Jumat',
-    num: '30',
-    month: 'Jan',
-    title: 'Kajian Subuh &\nSantunan Dhuafa',
-    time: '05:00 WIB',
-    location: 'Serambi Masjid Littaqwa',
-    desc: 'Kajian ba’da Subuh dilanjutkan pembagian paket sembako untuk warga sekitar.',
-    img: 'assets/ramadhan-banner.jpg',
-    ustadz: 'H. Adib Zamroni, M.Pd.I',
-    kategori: 'Sosial & Dakwah',
-    detail:
-      'Program rutin Jumat Berkah Masjid Littaqwa berupa kajian akhlak ba’da Subuh dan penyaluran santunan bagi keluarga dhuafa di lingkungan Plandi.'
-  },
-  {
-    day: 'Ahad',
-    num: '01',
-    month: 'Feb',
-    title: 'Kerja Bakti &\nPersiapan Ramadhan',
-    time: '06:30 WIB',
-    location: 'Halaman Masjid Littaqwa',
-    desc: 'Gotong royong bersih-bersih masjid, karpet, dan area wudhu bersama jamaah.',
-    img: 'assets/jadwal-februari.jpg',
-    ustadz: 'Seksi Kebersihan & Pembangunan',
-    kategori: 'Gotong Royong',
-    detail:
-      'Mengundang seluruh jamaah dan remaja masjid untuk bersama membersihkan area utama masjid, tempat wudhu, dan penataan sound system.'
-  },
-  {
-    day: 'Rabu',
-    num: '04',
-    month: 'Feb',
-    title: 'Tahsin & Belajar\nTajwid Dewasa',
-    time: '19:30 WIB',
-    location: 'Aula Masjid Littaqwa',
-    desc: 'Kelas perbaikan bacaan Al-Qur’an bersanad bagi bapak dan ibu jamaah.',
-    img: 'assets/kajian-quran.jpg',
-    ustadz: "Afif Ma'shum, M.Pd",
-    kategori: 'Pendidikan Al-Qur’an',
-    detail:
-      'Bimbingan makharijul huruf dan hukum tajwid praktis secara interaktif setiap pekan pertama dan ketiga.'
-  },
-  {
-    day: 'Sabtu',
-    num: '07',
-    month: 'Feb',
-    title: 'Rapat Pleno\nPanitia Ramadhan',
-    time: '20:00 WIB',
-    location: 'Ruang Sekretariat Takmir',
-    desc: 'Finalisasi jadwal imam tarawih, tadarus, dan buka puasa bersama.',
-    img: 'assets/jadwal-februari.jpg',
-    ustadz: 'Pengurus Takmir & Remaja Masjid',
-    kategori: 'Rapat Takmir',
-    detail:
-      'Pembahasan teknis kegiatan amaliyah Ramadhan 1447 H termasuk penerimaan dan penyaluran zakat fitrah serta jadwal takjil.'
-  }
-];
-
-const ANNOUNCEMENTS = [
-  {
-    title: 'Marhaban ya Ramadhan',
-    date: '27 Januari 2026',
-    img: 'assets/ramadhan-banner.jpg',
-    excerpt: 'Mari kita sambut bulan suci Ramadhan dengan memperbanyak ibadah di masjid.',
-    body:
-      'Mari kita sambut bulan suci Ramadhan dengan memperbanyak ibadah di masjid. Takmir Masjid Littaqwa Plandi - Jombang telah menyiapkan rangkaian program unggulan meliputi sholat tarawih berjamaah, tadarus Al-Qur’an, kultum Subuh, takjil buka puasa bersama, serta layanan zakat, infaq, dan shodaqoh.',
-    highlights: [
-      { label: 'Buka Puasa Bersama', value: 'Setiap hari pukul 17:30 WIB' },
-      { label: 'Tarawih & Witir', value: 'Ba’da Isya berjamaah' },
-      { label: 'Layanan ZIS', value: 'Sekretariat Masjid Littaqwa' }
-    ]
-  },
-  {
-    title: 'Jadwal Kegiatan Bulan Februari',
-    date: '25 Januari 2026',
-    img: 'assets/jadwal-februari.jpg',
-    excerpt: 'Berikut jadwal kegiatan masjid bulan Februari 2026.',
-    body:
-      'Berikut ringkasan jadwal kegiatan resmi Masjid Littaqwa Plandi - Jombang untuk bulan Februari 2026. Jamaah dipersilakan mengikuti seluruh agenda dakwah dan sosial kemasyarakatan.',
-    highlights: [
-      { label: '01 Feb 2026', value: 'Kerja Bakti Persiapan Ramadhan' },
-      { label: '04 Feb 2026', value: 'Tahsin & Kajian Tajwid Dewasa' },
-      { label: '14 Feb 2026', value: 'Pengajian Umum Menyambut Ramadhan' }
-    ]
-  }
-];
-
-const TAKMIR_DATA = {
-  title: 'SUSUNAN TAKMIR MASJID LITTAQWA PLANDI JOMBANG',
-  periode: 'PERIODE 2026 - 2030',
-  tahun: 'TAHUN 2026',
-  nomor: 'NOMOR : 006/TML.SKT/II/2026',
-  pelindung: {
-    no: '0',
-    jabatan: 'Pelindung',
-    nama: 'Drs. Dwi Priyanto',
-    sub: 'Kepala Desa Plandi'
-  },
-  nadhir: {
-    kode: 'A',
-    jabatan: 'Nadhir',
-    anggota: [
-      { no: '1', nama: 'Baqum', ket: '' },
-      { no: '2', nama: 'Misnan', ket: '' }
-    ]
-  },
-  pimpinan: {
-    kode: 'B',
-    ketua: { no: '3', jabatan: 'Ketua', nama: 'Ali Imron, M.Pd.I' },
-    wakil: { no: '4', jabatan: 'Wakil Ketua', nama: 'H. Adib Zamroni, M.Pd.I' }
-  },
-  sekretaris: {
-    kode: 'C',
-    jabatan: 'Sekretaris',
-    anggota: [{ no: '5', nama: "Afif Ma'shum, M.Pd", ket: '' }]
-  },
-  bendahara: {
-    kode: 'D',
-    jabatan: 'Bendahara',
-    anggota: [
-      { no: '7', nama: 'H. Nurohman Hadi, M.Pd', ket: '' },
-      { no: '8', nama: 'H. M. Machmuda Haris', ket: '' }
-    ]
-  },
-  seksi: [
-    {
-      kode: 'E',
-      nama: 'Ibadah & Dakwah',
-      anggota: [
-        { no: '9', nama: 'Drs. Lukman Hakim, M.Pd.I', ket: 'Koordinator' },
-        { no: '10', nama: "Afif Ma'shum, M.Pd", ket: '' }
-      ]
-    },
-    {
-      kode: 'F',
-      nama: 'PHBI',
-      anggota: [
-        { no: '11', nama: 'Sukardi, S.Pd', ket: 'Koordinator' },
-        { no: '12', nama: 'Abdurrohman', ket: '' }
-      ]
-    },
-    {
-      kode: 'G',
-      nama: 'Pembangunan',
-      anggota: [
-        { no: '13', nama: 'H. Jahudi', ket: 'Koordinator' },
-        { no: '14', nama: 'Slamet Mulyono', ket: '' },
-        { no: '15', nama: 'Supardi', ket: '' }
-      ]
-    },
-    {
-      kode: 'H',
-      nama: 'Remaja Masjid',
-      anggota: [{ no: '16', nama: 'Ahmad Ego Jundeka', ket: 'Koordinator' }]
-    },
-    {
-      kode: 'I',
-      nama: 'Kebersihan',
-      anggota: [
-        { no: '17', nama: 'Sri Manaji', ket: 'Koordinator' },
-        { no: '18', nama: 'Misbah', ket: '' }
-      ]
-    },
-    {
-      kode: 'J',
-      nama: 'Perawatan & Perlengkapan',
-      anggota: [
-        { no: '19', nama: 'Azharul Habib', ket: 'Koordinator' },
-        { no: '20', nama: 'Ahmad Said Riadi', ket: '' },
-        { no: '21', nama: "Sa'ad Azmi", ket: '' }
-      ]
-    },
-    {
-      kode: 'K',
-      nama: 'Pendidikan & Sosial',
-      anggota: [
-        { no: '22', nama: 'Anita M, S.Pd.I', ket: 'Koordinator' },
-        { no: '23', nama: 'Umi Masruroh', ket: '' },
-        { no: '24', nama: 'Nurkhotimah', ket: '' },
-        { no: '25', nama: 'Nofi Kurniawati', ket: 'Koordinator' }
-      ]
-    },
-    {
-      kode: 'L',
-      nama: 'Humas & Pembantu Umum',
-      anggota: [
-        { no: '26', nama: 'Eko Budi Cahyono', ket: 'Koordinator' },
-        { no: '27', nama: 'Rudi', ket: '' }
-      ]
-    }
-  ]
-};
-
-const KEUANGAN_DATA = {
-  periode: 'Januari 2026',
-  updated: '27 Januari 2026',
-  summary: [
-    { label: 'Saldo Awal Januari', amount: 'Rp 48.750.000', tone: 'neutral', note: 'Sisa kas per 31 Des 2025' },
-    { label: 'Total Pemasukan', amount: '+ Rp 12.420.000', tone: 'in', note: 'Infaq Jumat, kotak amal & donatur' },
-    { label: 'Total Pengeluaran', amount: '- Rp 4.850.000', tone: 'out', note: 'Operasional, listrik, air & kegiatan' },
-    { label: 'Saldo Kas Terkini', amount: 'Rp 56.320.000', tone: 'highlight', note: 'Kas aktif Masjid Littaqwa' }
-  ],
-  transaksi: [
-    { tgl: '23 Jan 2026', uraian: 'Infaq Sholat Jumat Pekan ke-4', kategori: 'Pemasukan', nominal: '+ Rp 3.480.000', tipe: 'in' },
-    { tgl: '21 Jan 2026', uraian: 'Pembayaran Listrik & Air PDAM Januari', kategori: 'Operasional', nominal: '- Rp 1.650.000', tipe: 'out' },
-    { tgl: '16 Jan 2026', uraian: 'Infaq Sholat Jumat Pekan ke-3', kategori: 'Pemasukan', nominal: '+ Rp 3.190.000', tipe: 'in' },
-    { tgl: '14 Jan 2026', uraian: 'Konsumsi Kajian Rutin & Kebersihan Karpet', kategori: 'Kegiatan', nominal: '- Rp 1.450.000', tipe: 'out' },
-    { tgl: '09 Jan 2026', uraian: 'Infaq Jumat & Donasi Program Ramadhan', kategori: 'Pemasukan', nominal: '+ Rp 5.750.000', tipe: 'in' },
-    { tgl: '05 Jan 2026', uraian: 'Perawatan Sound System & Lampu Teras', kategori: 'Perawatan', nominal: '- Rp 1.750.000', tipe: 'out' }
-  ]
-};
-
-const IMAM_DATA = [
-  { key: 'subuh', waktu: 'Subuh', jam: '03:52 WIB', imam: 'Drs. Lukman Hakim, M.Pd.I', muadzin: 'Sdr. Misbah', status: 'Mendatang' },
-  { key: 'dzuhur', waktu: 'Dzuhur', jam: '11:36 WIB', imam: "Afif Ma'shum, M.Pd", muadzin: 'Sdr. Rudi', status: 'Mendatang' },
-  { key: 'ashar', waktu: 'Ashar', jam: '15:02 WIB', imam: "Afif Ma'shum, M.Pd", muadzin: 'Sdr. Azharul Habib', status: 'Mendatang' },
-  { key: 'maghrib', waktu: 'Maghrib', jam: '17:53 WIB', imam: 'Ali Imron, M.Pd.I', muadzin: 'Sdr. Sa’ad Azmi', status: 'Mendatang' },
-  { key: 'isya', waktu: 'Isya', jam: '19:08 WIB', imam: 'H. Adib Zamroni, M.Pd.I', muadzin: 'Sdr. Ahmad Said Riadi', status: 'Mendatang' }
-];
-
-const KHOTIB_DATA = [
-  { tgl: '30 Januari 2026', khotib: 'Ali Imron, M.Pd.I', bilal: 'Azharul Habib', tema: 'Menyiapkan Hati Menyambut Bulan Ramadhan' },
-  { tgl: '06 Februari 2026', khotib: 'Drs. Lukman Hakim, M.Pd.I', bilal: 'Ahmad Said Riadi', tema: 'Keutamaan Memakmurkan Masjid' },
-  { tgl: '13 Februari 2026', khotib: 'H. Adib Zamroni, M.Pd.I', bilal: "Sa'ad Azmi", tema: 'Ukhuwah Islamiyah dan Kepedulian Sosial' },
-  { tgl: '20 Februari 2026', khotib: "Afif Ma'shum, M.Pd", bilal: 'Ahmad Ego Jundeka', tema: 'Fiqih Puasa dan Amalan Utama Ramadhan' }
-];
-
-const ARSIP_DATA = [
-  { nomor: '006/TML.SKT/II/2026', tanggal: '02 Feb 2026', perihal: 'SK Susunan Takmir Masjid Littaqwa Periode 2026–2030', jenis: 'Surat Keputusan', status: 'Aktif' },
-  { nomor: 'SK/01/ML-PJ/2026', tanggal: '20 Jan 2026', perihal: 'SK Pembentukan Panitia Amaliyah Ramadhan 1447 H', jenis: 'Surat Keputusan', status: 'Aktif' },
-  { nomor: 'SU/04/ML-PJ/2026', tanggal: '18 Jan 2026', perihal: 'Surat Edaran Kerja Bakti Persiapan Ramadhan', jenis: 'Surat Keluar', status: 'Terkirim' },
-  { nomor: 'SM/12/ML-PJ/2026', tanggal: '12 Jan 2026', perihal: 'Undangan Koordinasi DMI Kecamatan Jombang', jenis: 'Surat Masuk', status: 'Diarsipkan' }
-];
-
-const UNDANGAN_DATA = [
-  { judul: 'Proposal Program Amaliyah Ramadhan 1447 H', tanggal: '22 Januari 2026', jenis: 'Proposal Kegiatan', status: 'Disetujui Takmir', ringkas: 'Rencana anggaran dan jadwal kegiatan tarawih, tadarus, takjil, dan zakat fitrah 1447 H.' },
-  { judul: 'Undangan Kajian Tafsir Al-Qur’an Rutin', tanggal: '28 Januari 2026 · 19:30 WIB', jenis: 'Undangan Jamaah', status: 'Terjadwal', ringkas: 'Undangan terbuka bagi seluruh warga Plandi dan sekitarnya untuk mengikuti kajian tafsir rutin.' },
-  { judul: 'Proposal Pemeliharaan Area Wudhu & Sanitasi', tanggal: '15 Januari 2026', jenis: 'Proposal Pembangunan', status: 'Penggalangan Dana', ringkas: 'Usulan peremajaan keran wudhu, pelapisan keramik anti-slip, dan peningkatan saluran air.' }
-];
-
-const LPJ_DATA = [
-  { judul: 'LPJ Peringatan Isra Mi’raj Nabi Muhammad SAW 1447 H', tanggal: 'Januari 2026', penanggungJawab: 'Seksi PHBI', status: 'Selesai & Terverifikasi', ringkas: 'Laporan pelaksanaan pengajian umum serta rincian pemasukan dan penggunaan dana kegiatan.' },
-  { judul: 'LPJ Pelaksanaan Qurban Idul Adha 1446 H', tanggal: 'Juni 2025', penanggungJawab: 'Panitia Qurban & Takmir', status: 'Selesai & Terverifikasi', ringkas: 'Dokumentasi penyembelihan, pendistribusian daging qurban kepada warga, dan laporan keuangan.' },
-  { judul: 'LPJ Keuangan & Operasional Tahunan 2025', tanggal: 'Desember 2025', penanggungJawab: 'Bendahara Masjid', status: 'Dipublikasikan', ringkas: 'Rekapitulasi transparan kas masjid periode Januari–Desember 2025 yang telah diaudit pengurus.' }
-];
 
 const PAGE_META = {
   profil: {
@@ -335,6 +75,12 @@ const PAGE_META = {
     subtitle: 'Menampilkan hasil pencarian informasi pada portal Masjid Littaqwa.',
     parent: 'Pencarian',
     navGroup: 'beranda'
+  },
+  login: {
+    title: 'Admin Masjid Littaqwa',
+    subtitle: 'Masuk untuk mengolah konten setiap menu portal Masjid Littaqwa.',
+    parent: 'Admin',
+    navGroup: ''
   }
 };
 
@@ -373,10 +119,32 @@ const ORG_ICONS = {
 };
 
 document.addEventListener('DOMContentLoaded', () => {
+  const cms = window.LITTAQWA_CMS;
+  const adminUi = window.LITTAQWA_ADMIN_UI;
   const homeView = document.getElementById('homeView');
   const pageView = document.getElementById('pageView');
   const mobileMenuBtn = document.getElementById('mobileMenuBtn');
   const navLinks = document.getElementById('navLinks');
+
+  let activePageKey = 'beranda';
+  let activePageOptions = {};
+
+  function escHtml(val) {
+    return String(val ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function formatParagraphs(text) {
+    return String(text || '')
+      .split(/\n\s*\n/)
+      .map((p) => p.trim())
+      .filter(Boolean)
+      .map((p) => `<p>${escHtml(p).replace(/\n/g, '<br/>')}</p>`)
+      .join('');
+  }
 
   // --- Live Indonesian Date (auto-updates to current running day) ---
   const HARI_ID = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
@@ -453,7 +221,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const statuses = {};
     minutesMap.forEach((item, idx) => {
       if (activeIndex === -1) {
-        // Before Subuh (early morning)
         statuses[item.key] = idx === 0 ? 'Berikutnya' : 'Mendatang';
       } else if (idx < activeIndex) {
         statuses[item.key] = 'Selesai';
@@ -469,7 +236,6 @@ document.addEventListener('DOMContentLoaded', () => {
   function renderPrayerSchedule() {
     const statuses = computePrayerStatuses(new Date());
 
-    // Update Home card (#prayerList)
     PRAYER_KEYS.forEach((key) => {
       const timeText = livePrayerTimes[key] || '--:--';
       const status = statuses[key];
@@ -495,16 +261,15 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
-    // Keep IMAM_DATA synchronized for the #imam subpage
-    IMAM_DATA.forEach((item) => {
+    const imamList = cms.getData().imam || [];
+    imamList.forEach((item) => {
       if (item.key && livePrayerTimes[item.key]) {
         item.jam = `${livePrayerTimes[item.key]} WIB`;
         item.status = statuses[item.key];
       }
     });
 
-    // Live-refresh #imam table if currently open
-    if (!pageView.hidden && window.location.hash === '#imam') {
+    if (!pageView.hidden && activePageKey === 'imam') {
       const tbody = pageView.querySelector('.sk-table tbody');
       if (tbody) {
         tbody.innerHTML = buildImamRowsHtml();
@@ -540,7 +305,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const mm = pad2(now.getMonth() + 1);
     const dd = pad2(now.getDate());
 
-    // Primary: MyQuran Kemenag RI API (ID 1608 = Kab. Jombang)
     try {
       const res = await fetch(`https://api.myquran.com/v2/sholat/jadwal/1608/${yyyy}/${mm}/${dd}`);
       if (res.ok) {
@@ -557,18 +321,13 @@ document.addEventListener('DOMContentLoaded', () => {
           currentPrayerDateKey = dateKey;
           try {
             window.localStorage.setItem(cacheKey, JSON.stringify(livePrayerTimes));
-          } catch (_) {
-            // Ignore storage errors
-          }
+          } catch (_) {}
           renderPrayerSchedule();
           return;
         }
       }
-    } catch (_) {
-      // Fallback to Aladhan API below
-    }
+    } catch (_) {}
 
-    // Fallback: Aladhan API (Method 20 = Kemenag RI, coordinates of Plandi, Jombang)
     try {
       const res = await fetch(
         `https://api.aladhan.com/v1/timings/${dd}-${mm}-${yyyy}?latitude=-7.5567&longitude=112.2381&method=20`
@@ -587,28 +346,15 @@ document.addEventListener('DOMContentLoaded', () => {
           currentPrayerDateKey = dateKey;
           try {
             window.localStorage.setItem(cacheKey, JSON.stringify(livePrayerTimes));
-          } catch (_) {
-            // Ignore storage errors
-          }
+          } catch (_) {}
           renderPrayerSchedule();
           return;
         }
       }
-    } catch (_) {
-      // Keep default Jombang times when offline
-    }
+    } catch (_) {}
 
     renderPrayerSchedule();
   }
-
-  updateLiveDates();
-  renderPrayerSchedule();
-  syncJombangPrayerTimes(true);
-
-  window.setInterval(() => {
-    updateLiveDates();
-    syncJombangPrayerTimes(false);
-  }, 30000);
 
   // --- Carousel state for Kegiatan Terdekat on Home ---
   let currentSlide = 0;
@@ -623,66 +369,157 @@ document.addEventListener('DOMContentLoaded', () => {
   const timeEl = document.getElementById('kegiatanTime');
   const locEl = document.getElementById('kegiatanLoc');
   const descEl = document.getElementById('kegiatanDesc');
-  const dots = Array.from(document.querySelectorAll('#carouselDots .dot'));
+  const dotsWrap = document.getElementById('carouselDots');
 
-  function renderSlide(index) {
-    const item = KEGIATAN_SLIDES[index];
+  function rebuildCarouselDots() {
+    if (!dotsWrap) return;
+    const slides = cms.getData().kegiatan || [];
+    if (currentSlide >= slides.length) currentSlide = 0;
+    dotsWrap.innerHTML = slides
+      .map(
+        (_, i) =>
+          `<button type="button" class="dot${i === currentSlide ? ' active' : ''}" data-slide="${i}" aria-label="Kegiatan ${i + 1}" aria-selected="${i === currentSlide}"></button>`
+      )
+      .join('');
+    dotsWrap.querySelectorAll('.dot').forEach((dot) => {
+      dot.addEventListener('click', () => {
+        const idx = Number(dot.dataset.slide);
+        if (idx === currentSlide) return;
+        currentSlide = idx;
+        renderSlide(currentSlide);
+        resetAutoSlide();
+      });
+    });
+  }
+
+  function renderSlide(index, instant = false) {
+    const slides = cms.getData().kegiatan || [];
+    const item = slides[index] || slides[0];
     if (!item || !slideWrap) return;
 
-    slideWrap.classList.add('is-fading');
-    window.setTimeout(() => {
+    const applyValues = () => {
       imgEl.src = item.img;
-      imgEl.alt = item.title.replace('\n', ' ');
+      imgEl.alt = item.title.replace(/\n/g, ' ');
       dayEl.textContent = item.day;
       numEl.textContent = item.num;
       monthEl.textContent = item.month;
-      titleEl.innerHTML = item.title.replace('\n', '<br/>');
+      titleEl.innerHTML = escHtml(item.title).replace(/\n/g, '<br/>');
       timeEl.textContent = item.time;
       locEl.textContent = item.location;
       descEl.textContent = item.desc;
 
-      dots.forEach((dot, i) => {
-        const active = i === index;
-        dot.classList.toggle('active', active);
-        dot.setAttribute('aria-selected', String(active));
-      });
-
+      if (dotsWrap) {
+        dotsWrap.querySelectorAll('.dot').forEach((dot, i) => {
+          const active = i === index;
+          dot.classList.toggle('active', active);
+          dot.setAttribute('aria-selected', String(active));
+        });
+      }
       slideWrap.classList.remove('is-fading');
-    }, 150);
-  }
+    };
 
-  dots.forEach((dot) => {
-    dot.addEventListener('click', () => {
-      const idx = Number(dot.dataset.slide);
-      if (idx === currentSlide) return;
-      currentSlide = idx;
-      renderSlide(currentSlide);
-      resetAutoSlide();
-    });
-  });
+    if (instant) {
+      applyValues();
+      return;
+    }
+
+    slideWrap.classList.add('is-fading');
+    window.setTimeout(applyValues, 150);
+  }
 
   function resetAutoSlide() {
     if (autoSlideTimer) window.clearInterval(autoSlideTimer);
     autoSlideTimer = window.setInterval(() => {
-      if (!homeView.hidden) {
-        currentSlide = (currentSlide + 1) % KEGIATAN_SLIDES.length;
+      const slides = cms.getData().kegiatan || [];
+      if (!homeView.hidden && slides.length > 1) {
+        currentSlide = (currentSlide + 1) % slides.length;
         renderSlide(currentSlide);
       }
     }, 7500);
   }
-  resetAutoSlide();
+
+  // --- Sync Dynamic Home Cards & Global Settings (Topbar, Footer, Pengumuman) ---
+  function syncDynamicHomeAndChrome() {
+    const data = cms.getData();
+    const s = data.settings || {};
+
+    // Topbar marquee brand & motto
+    document.querySelectorAll('.topbar-brand').forEach((el) => {
+      el.textContent = s.namaMasjid || 'Masjid Littaqwa, Plandi - Jombang';
+    });
+    const topMotto = document.querySelector('.topbar-motto');
+    if (topMotto && s.motto) topMotto.innerHTML = `&ldquo;${escHtml(s.motto)}&rdquo;`;
+    const footMotto = document.querySelector('.footer-motto');
+    if (footMotto && s.motto) footMotto.innerHTML = `&ldquo;${escHtml(s.motto)}&rdquo;`;
+
+    // Footer contact items
+    const contactSpans = document.querySelectorAll('.footer-contact-item span');
+    if (contactSpans[0] && s.alamat) contactSpans[0].textContent = s.alamat;
+    if (contactSpans[1] && s.telepon) contactSpans[1].textContent = s.telepon;
+
+    // Social links
+    document.querySelectorAll('[data-social="YouTube"]').forEach((a) => (a.href = s.youtubeUrl || '#youtube'));
+    document.querySelectorAll('[data-social="Facebook"]').forEach((a) => (a.href = s.facebookUrl || '#facebook'));
+    document.querySelectorAll('[data-social="Instagram"]').forEach((a) => (a.href = s.instagramUrl || '#instagram'));
+
+    // Home Kegiatan carousel
+    rebuildCarouselDots();
+    renderSlide(currentSlide, true);
+
+    // Home Pengumuman card (top 2 items)
+    const pengBody = document.querySelector('.pengumuman-body');
+    if (pengBody) {
+      const topTwo = (data.pengumuman || []).slice(0, 2);
+      pengBody.innerHTML = topTwo
+        .map(
+          (ann, idx) => `
+          ${idx > 0 ? '<div class="announcement-divider"></div>' : ''}
+          <div class="announcement-item" tabindex="0" role="button" data-announcement="${idx}">
+            <div class="announcement-thumb">
+              <img src="${escHtml(ann.img)}" alt="${escHtml(ann.title)}" />
+            </div>
+            <div class="announcement-content">
+              <h3>${escHtml(ann.title)}</h3>
+              <p>${escHtml(ann.excerpt)}</p>
+              <div class="announcement-date">
+                <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="2.2" y="3.5" width="13.6" height="12" rx="1.8"/>
+                  <path d="M5.8 2v2.8M12.2 2v2.8M2.2 7.2h13.6"/>
+                </svg>
+                <span>${escHtml(ann.date)}</span>
+              </div>
+            </div>
+          </div>
+        `
+        )
+        .join('');
+
+      pengBody.querySelectorAll('.announcement-item').forEach((el) => {
+        const trigger = () => navigateTo('pengumuman', { focusIndex: Number(el.dataset.announcement) });
+        el.addEventListener('click', trigger);
+        el.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            trigger();
+          }
+        });
+      });
+    }
+
+    renderPrayerSchedule();
+  }
 
   // --- Helper Renderers for Org Chart ---
   function renderMemberRows(anggota) {
-    return anggota
+    return (anggota || [])
       .map(
         (m) => `
           <li class="org-member${m.ket ? ' is-koordinator' : ''}">
             <span class="org-member-left">
               <span class="org-member-dot" aria-hidden="true"></span>
-              <span class="org-member-name">${m.nama}</span>
+              <span class="org-member-name">${escHtml(m.nama)}</span>
             </span>
-            ${m.ket ? `<span class="org-badge-koor">${m.ket}</span>` : ''}
+            ${m.ket ? `<span class="org-badge-koor">${escHtml(m.ket)}</span>` : ''}
           </li>
         `
       )
@@ -690,16 +527,16 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function buildOrgChartSection() {
-    const d = TAKMIR_DATA;
-    const row1 = d.seksi.slice(0, 4);
-    const row2 = d.seksi.slice(4, 8);
+    const d = cms.getData().takmir;
+    const row1 = (d.seksi || []).slice(0, 4);
+    const row2 = (d.seksi || []).slice(4, 8);
 
     const renderSeksiCard = (s) => `
       <div class="org-seksi-branch">
         <div class="org-node org-node-seksi">
           <div class="org-node-head">
             <span class="org-head-icon" aria-hidden="true">${ORG_ICONS[s.kode] || ORG_ICONS.E}</span>
-            <span class="org-role">${s.nama}</span>
+            <span class="org-role">${escHtml(s.nama)}</span>
           </div>
           <ul class="org-member-list">
             ${renderMemberRows(s.anggota)}
@@ -710,14 +547,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const tableRows = [
       { no: d.pelindung.no, jabatan: d.pelindung.jabatan, nama: `${d.pelindung.nama} (${d.pelindung.sub})`, ket: '' },
-      ...d.nadhir.anggota.map((a, idx) => ({ no: a.no, jabatan: idx === 0 ? d.nadhir.jabatan : '', nama: a.nama, ket: a.ket })),
+      ...(d.nadhir.anggota || []).map((a, idx) => ({ no: a.no, jabatan: idx === 0 ? d.nadhir.jabatan : '', nama: a.nama, ket: a.ket })),
       { no: d.pimpinan.ketua.no, jabatan: d.pimpinan.ketua.jabatan, nama: d.pimpinan.ketua.nama, ket: '' },
       { no: d.pimpinan.wakil.no, jabatan: d.pimpinan.wakil.jabatan, nama: d.pimpinan.wakil.nama, ket: '' },
-      ...d.sekretaris.anggota.map((a, idx) => ({ no: a.no, jabatan: idx === 0 ? d.sekretaris.jabatan : '', nama: a.nama, ket: a.ket })),
-      ...d.bendahara.anggota.map((a, idx) => ({ no: a.no, jabatan: idx === 0 ? d.bendahara.jabatan : '', nama: a.nama, ket: a.ket })),
+      ...(d.sekretaris.anggota || []).map((a, idx) => ({ no: a.no, jabatan: idx === 0 ? d.sekretaris.jabatan : '', nama: a.nama, ket: a.ket })),
+      ...(d.bendahara.anggota || []).map((a, idx) => ({ no: a.no, jabatan: idx === 0 ? d.bendahara.jabatan : '', nama: a.nama, ket: a.ket })),
       { sectionHeader: 'SEKSI-SEKSI' },
-      ...d.seksi.flatMap((s) =>
-        s.anggota.map((a, idx) => ({
+      ...(d.seksi || []).flatMap((s) =>
+        (s.anggota || []).map((a, idx) => ({
           no: a.no,
           jabatan: idx === 0 ? s.nama : '',
           nama: a.nama,
@@ -733,10 +570,10 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         return `
           <tr>
-            <td class="col-center">${r.no}</td>
-            <td class="col-bold">${r.jabatan}</td>
-            <td>${r.nama}</td>
-            <td>${r.ket ? `<span class="org-badge-koor">${r.ket}</span>` : ''}</td>
+            <td class="col-center">${escHtml(r.no)}</td>
+            <td class="col-bold">${escHtml(r.jabatan)}</td>
+            <td>${escHtml(r.nama)}</td>
+            <td>${r.ket ? `<span class="org-badge-koor">${escHtml(r.ket)}</span>` : ''}</td>
           </tr>
         `;
       })
@@ -748,11 +585,11 @@ document.addEventListener('DOMContentLoaded', () => {
           <div class="org-banner-pattern" aria-hidden="true"></div>
           <div class="org-banner-text">
             <span class="org-banner-kicker">STRUKTUR ORGANISASI RESMI</span>
-            <h4>${d.title}</h4>
+            <h4>${escHtml(d.title)}</h4>
             <div class="org-banner-meta">
-              <span class="org-pill-gold">${d.periode}</span>
-              <span class="org-pill-light">${d.tahun}</span>
-              <span class="org-pill-light">${d.nomor}</span>
+              <span class="org-pill-gold">${escHtml(d.periode)}</span>
+              <span class="org-pill-light">${escHtml(d.tahun)}</span>
+              <span class="org-pill-light">${escHtml(d.nomor)}</span>
             </div>
           </div>
           <div class="org-toolbar">
@@ -772,8 +609,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 <span class="org-role">PELINDUNG</span>
               </div>
               <div class="org-node-body">
-                <div class="org-person-main">${d.pelindung.nama}</div>
-                <div class="org-person-sub">${d.pelindung.sub}</div>
+                <div class="org-person-main">${escHtml(d.pelindung.nama)}</div>
+                <div class="org-person-sub">${escHtml(d.pelindung.sub)}</div>
               </div>
             </div>
           </div>
@@ -791,13 +628,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
                 <div class="org-dual-body">
                   <div class="org-dual-col">
-                    <span class="org-subrole">${d.pimpinan.ketua.jabatan}</span>
-                    <strong class="org-person-main">${d.pimpinan.ketua.nama}</strong>
+                    <span class="org-subrole">${escHtml(d.pimpinan.ketua.jabatan)}</span>
+                    <strong class="org-person-main">${escHtml(d.pimpinan.ketua.nama)}</strong>
                   </div>
                   <div class="org-dual-divider" aria-hidden="true"></div>
                   <div class="org-dual-col">
-                    <span class="org-subrole">${d.pimpinan.wakil.jabatan}</span>
-                    <strong class="org-person-main">${d.pimpinan.wakil.nama}</strong>
+                    <span class="org-subrole">${escHtml(d.pimpinan.wakil.jabatan)}</span>
+                    <strong class="org-person-main">${escHtml(d.pimpinan.wakil.nama)}</strong>
                   </div>
                 </div>
               </div>
@@ -810,7 +647,7 @@ document.addEventListener('DOMContentLoaded', () => {
               <div class="org-node org-node-nadhir">
                 <div class="org-node-head">
                   <span class="org-head-icon" aria-hidden="true">${ORG_ICONS.nadhir}</span>
-                  <span class="org-role">${d.nadhir.jabatan.toUpperCase()}</span>
+                  <span class="org-role">${escHtml(d.nadhir.jabatan).toUpperCase()}</span>
                 </div>
                 <ul class="org-member-list">
                   ${renderMemberRows(d.nadhir.anggota)}
@@ -826,7 +663,7 @@ document.addEventListener('DOMContentLoaded', () => {
               <div class="org-node org-node-harian">
                 <div class="org-node-head">
                   <span class="org-head-icon" aria-hidden="true">${ORG_ICONS.sekretaris}</span>
-                  <span class="org-role">${d.sekretaris.jabatan.toUpperCase()}</span>
+                  <span class="org-role">${escHtml(d.sekretaris.jabatan).toUpperCase()}</span>
                 </div>
                 <ul class="org-member-list">
                   ${renderMemberRows(d.sekretaris.anggota)}
@@ -840,7 +677,7 @@ document.addEventListener('DOMContentLoaded', () => {
               <div class="org-node org-node-harian">
                 <div class="org-node-head">
                   <span class="org-head-icon" aria-hidden="true">${ORG_ICONS.bendahara}</span>
-                  <span class="org-role">${d.bendahara.jabatan.toUpperCase()}</span>
+                  <span class="org-role">${escHtml(d.bendahara.jabatan).toUpperCase()}</span>
                 </div>
                 <ul class="org-member-list">
                   ${renderMemberRows(d.bendahara.anggota)}
@@ -886,136 +723,42 @@ document.addEventListener('DOMContentLoaded', () => {
     `;
   }
 
-  // --- Full Page Content Builders ---
+  // --- Full Page Content Builders (all reading dynamically from CMS store) ---
   function buildProfilPage() {
-    return `
-      <!-- Top Summary & Historical Milestones -->
-      <div class="page-grid-2 profil-top-grid">
-        <div class="page-panel">
-          <span class="panel-kicker">PROFIL &amp; WARISAN SEJARAH</span>
-          <h3>Masjid Littaqwa, Plandi - Jombang</h3>
-          <p class="panel-lead">
-            Berdiri di tengah permukiman warga Desa Plandi sebagai masjid tertua di desa, Masjid Littaqwa menyimpan perjalanan panjang sejak sekitar tahun <strong>1830</strong> dari rintisan prajurit Pangeran Diponegoro hingga menjadi pusat ibadah, pendidikan, dan pemberdayaan umat masa kini.
-          </p>
+    const p = cms.getData().profil;
+    const s = cms.getData().settings;
+    const chapters = p.chapters || [];
 
-          <div class="history-timeline">
-            <div class="timeline-item">
-              <span class="timeline-year">&plusmn; 1830</span>
-              <div class="timeline-text">
-                <strong>Pembukaan Desa Plandi &amp; Langgar Kayu</strong>
-                <p>Dirintis oleh keluarga Kiyai Sadrani dan dua rekan seperjuangan prajurit Perang Jawa (Pangeran Diponegoro).</p>
-              </div>
-            </div>
-            <div class="timeline-item">
-              <span class="timeline-year">4 Agt 1888</span>
-              <div class="timeline-text">
-                <strong>Tercatat dalam Arsip Resmi Hindia Belanda</strong>
-                <p>Sejarah Desa Plandi tercatat dalam buku karya H.E.B. Schmalhausen (<em>Binnenlandsch Bestuur</em>) di Afdeeling Djombang.</p>
-              </div>
-            </div>
-            <div class="timeline-item">
-              <span class="timeline-year">Era 4 Ruang</span>
-              <div class="timeline-text">
-                <strong>Masjid Beton 4 Ruang &amp; Warisan Mustaka</strong>
-                <p>Berkembang menjadi bangunan beton empat ruang dengan mustaka tradisional sarat filosofi tauhid dan akulturasi budaya.</p>
-              </div>
-            </div>
-            <div class="timeline-item">
-              <span class="timeline-year">2026 &ndash; 2030</span>
-              <div class="timeline-text">
-                <strong>Arsitektur Modern &amp; Pengelolaan Inklusif</strong>
-                <p>Berbenah dengan arsitektur kekinian, rencana pelestarian ODCB (Mustaka, Kentongan, Bedug), serta pusat sosial dan dakwah.</p>
-              </div>
-            </div>
+    const timelineHtml = (p.timeline || [])
+      .map(
+        (t) => `
+        <div class="timeline-item">
+          <span class="timeline-year">${escHtml(t.year)}</span>
+          <div class="timeline-text">
+            <strong>${escHtml(t.title)}</strong>
+            <p>${escHtml(t.desc)}</p>
           </div>
         </div>
+      `
+      )
+      .join('');
 
-        <div class="page-stack">
-          <div class="page-photo-card">
-            <img src="assets/hero-mosque.jpg" alt="Masjid Littaqwa Plandi - Jombang" />
-            <div class="page-photo-caption">
-              <strong>Masjid &ldquo;Littaqwa&rdquo; &mdash; Masjid Tertua di Desa Plandi</strong>
-              <span>Jl. Masjid Littaqwa, Plandi - Jombang</span>
-            </div>
-          </div>
-
-          <div class="info-stat-grid">
-            <div class="info-stat-card">
-              <span class="stat-label">Tahun Rintisan</span>
-              <strong class="stat-val">&plusmn; 1830 M</strong>
-            </div>
-            <div class="info-stat-card">
-              <span class="stat-label">Tokoh Pendiri</span>
-              <strong class="stat-val">Kiyai Sadrani</strong>
-            </div>
-            <div class="info-stat-card">
-              <span class="stat-label">Tinggalan Sejarah</span>
-              <strong class="stat-val">3 Naskah Tua &amp; Mustaka</strong>
-            </div>
-            <div class="info-stat-card">
-              <span class="stat-label">Status Pelestarian</span>
-              <strong class="stat-val">Rencana ODCB</strong>
-            </div>
-          </div>
-
-          <div class="page-cta-strip">
-            <div>
-              <strong>Susunan Takmir Periode 2026&ndash;2030</strong>
-              <p>Lihat bagan lengkap kepengurusan Masjid Littaqwa.</p>
-            </div>
-            <button type="button" class="btn-detail" data-page="kepengurusan">Lihat Kepengurusan &rarr;</button>
-          </div>
+    const statsHtml = (p.stats || [])
+      .map(
+        (st) => `
+        <div class="info-stat-card">
+          <span class="stat-label">${escHtml(st.label)}</span>
+          <strong class="stat-val">${escHtml(st.val)}</strong>
         </div>
-      </div>
+      `
+      )
+      .join('');
 
-      <!-- Full Historical Narrative Article -->
-      <article class="history-article">
-        <div class="history-article-header">
-          <span class="org-banner-kicker">DOKUMENTASI SEJARAH RESMI</span>
-          <h2>Sejarah Masjid Littaqwa Plandi Jombang</h2>
-          <p>Jejak perjuangan, literasi Islam, arsitektur empat ruang, filosofi mustaka, dan peran Masjid Littaqwa bagi masyarakat Desa Plandi.</p>
-        </div>
-
-        <div class="history-article-body">
-          <!-- BAB 1 -->
-          <section class="history-chapter">
-            <div class="chapter-heading">
-              <span class="chapter-num">01</span>
-              <div>
-                <span class="chapter-tag">Asal-Usul &amp; Pendirian</span>
-                <h3>Rintisan Kiyai Sadrani dan Awal Desa Plandi (~1830)</h3>
-              </div>
-            </div>
-            <p>
-              Masjid Littaqwa dan Desa Plandi memiliki sejarah panjang. Desa ini dibuka oleh keluarga <strong>Kiyai Sadrani</strong> dan dua orang temannya. Ketiganya adalah prajurit <strong>Pangeran Diponegoro (Perang Jawa)</strong> yang mengembangkan penghidupan baru setelah eskalasi peperangan mereda akibat strategi licik Pemerintah Kolonial Hindia Belanda.
-            </p>
-            <p>
-              Para prajurit ini mencari daerah baru yang digunakan untuk melanjutkan kehidupan di tengah upaya-upaya perburuan dan penangkapan yang dilakukan Pemerintah Kolonial Hindia Belanda.
-            </p>
-            <p>
-              Kiyai Sadrani sekitar <strong>tahun 1830</strong> membuka hutan yang sekarang menjadi wilayah Desa Plandi. Mereka membangun basis kehidupan baru yang lebih tenang dan nyaman, serta merekonstruksi kembali kebudayaan yang selama ini terabaikan akibat peperangan.
-            </p>
-            <p>
-              Sambil membuka hutan, mereka mendirikan permukiman sederhana yang dihuni oleh tiga keluarga kombatan Perang Jawa. Sarana desa yang sederhana pun dibangun untuk kebutuhan komunal, salah satunya <strong>langgar (musholla) kayu</strong> dengan ukuran kecil.
-            </p>
-            <p>
-              Namun dalam perkembangan selanjutnya, kedua teman Kiyai Sadrani ini memutuskan untuk melanjutkan perjalanan, mencari daerah baru untuk dijadikan permukiman baru. Sejumlah sumber mengatakan mereka mengarah wilayah selatan. Setelah daerah ini dibuka, semakin banyak warga yang bermukim, kegiatan keagamaan juga semakin tumbuh dan berkembang di musala kecil ini. Pengajaran keagamaan juga semakin membaik.
-            </p>
-          </section>
-
-          <!-- BAB 2 -->
-          <section class="history-chapter">
-            <div class="chapter-heading">
-              <span class="chapter-num">02</span>
-              <div>
-                <span class="chapter-tag">Etimologi &amp; Literasi</span>
-                <h3>Makna Nama &ldquo;Littaqwa&rdquo;, Naskah Tua &amp; Arsip 1888</h3>
-              </div>
-            </div>
-            <p>
-              Belum diketahui sejak kapan nama Littaqwa dijadikan nama masjid, sangat dimungkinkan sejak awal pendirian masjid ini sudah menggunakan nama Littaqwa. Nama <strong>Littaqwa</strong> merujuk pada ayat Al-Qur&rsquo;an, yang secara bahasa Arab kata ini tertulis dalam Al-Qur&rsquo;an sebagai <span class="arabic-inline" dir="rtl" lang="ar">لِلتَّقْوَىٰ</span> (<em>lit-taqwa</em>), yang berarti &ldquo;bagi orang yang bertakwa&rdquo; atau &ldquo;untuk ketakwaan&rdquo;.
-            </p>
-
+    const chaptersHtml = chapters
+      .map((ch) => {
+        let extra = '';
+        if (ch.num === '02') {
+          extra = `
             <blockquote class="quran-callout">
               <span class="quran-callout-label">Salah satu potongan ayat yang sangat terkenal menggunakan kata ini adalah Surah Thaha ayat 132:</span>
               <p class="quran-arabic" dir="rtl" lang="ar">&hellip; وَالْعَاقِبَةُ لِلتَّقْوَىٰ</p>
@@ -1024,32 +767,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 Artinya: &ldquo;&hellip;Dan akibat (yang baik di akhirat) adalah bagi orang yang bertakwa.&rdquo; <strong>(QS. Thaha: 132)</strong>
               </p>
             </blockquote>
-
-            <p>
-              Penggunaan nama Littaqwa ini menunjukkan kemampuan literasi pada masa lalu sudah mumpuni. Para pendiri desa bukanlah warga biasa, namun mereka adalah kaum terpelajar. Bukti dinamika pendidikan para pendahulu masyarakat Desa Plandi dan peranan Masjid Littaqwa dalam mencerdaskan masyarakat adalah masih ada tinggalan sejumlah naskah tua. Setidaknya terdapat <strong>3 naskah tua yang ditulis tangan</strong>; naskah ini menjadi rujukan pembelajaran masyarakat desa.
-            </p>
-
-            <div class="archive-note-box">
-              <div class="archive-note-badge">Catatan Arsip 4 Agustus 1888</div>
-              <p>
-                Sejarah desa ini juga tercatat dalam buku <em><strong>Voorstel tot Afschaffing Der Heerendiensten en tot Inkrimping Der Gemeentediensten in de Afdeeling Djombang, Benevens de Daarop Betrekking Hebbende Besluiten van den Resident Van Soerabaia</strong></em> oleh <strong>H.E.B. Schmalhausen</strong>, <em>Controleur bij het Binnenlandsch Bestuur op Java en Madura</em> (Usulan Penghapusan Layanan Kerja Paksa dan Pengurangan Kewajiban Kerja untuk Kepentingan Kota di Divisi Djombang, Beserta Keputusan-Keputusan Terkait dari Residen Surabaya oleh H.E.B. Schmalhausen, Pengawas dalam Administrasi Sipil / <em>Binnenlandsch Bestuur</em> di Jawa dan Madura yang diterbitkan berdasarkan Keputusan Pemerintah Nomor 1 tanggal <strong>4 Agustus 1888</strong>).
-              </p>
-            </div>
-          </section>
-
-          <!-- BAB 3 -->
-          <section class="history-chapter">
-            <div class="chapter-heading">
-              <span class="chapter-num">03</span>
-              <div>
-                <span class="chapter-tag">Arsitektur Historis</span>
-                <h3>Perkembangan Bangunan &amp; Empat Ruang Masjid</h3>
-              </div>
-            </div>
-            <p>
-              Masjid Littaqwa ini berada di tengah permukiman warga dan menjadi <strong>masjid tertua di desa</strong>. Semakin hari semakin berkembang sesuai kebutuhan zaman. Bangunan masjid ini kemudian berubah menjadi bangunan beton dengan <strong>empat ruang</strong> yang masing-masing memiliki fungsi ibadah dan sosial kemasyarakatan:
-            </p>
-
+            ${
+              ch.archiveNote
+                ? `<div class="archive-note-box"><div class="archive-note-badge">Catatan Arsip 4 Agustus 1888</div><p>${escHtml(ch.archiveNote)}</p></div>`
+                : ''
+            }
+          `;
+        } else if (ch.num === '03') {
+          extra = `
             <div class="four-rooms-grid">
               <div class="room-card">
                 <span class="room-badge">Ruang 1 &middot; Tengah</span>
@@ -1072,21 +797,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 <p>Berfungsi sebagai perluasan tempat ibadah terutama pada shalat Jumat, sekaligus tempat musyawarah, peringatan hari besar keagamaan, serta tradisi kenduri atau doa keselamatan secara komunal.</p>
               </div>
             </div>
-          </section>
-
-          <!-- BAB 4 -->
-          <section class="history-chapter">
-            <div class="chapter-heading">
-              <span class="chapter-num">04</span>
-              <div>
-                <span class="chapter-tag">Artefak &amp; Akulturasi Budaya</span>
-                <h3>Mustaka Masjid, Filosofi Spiritual &amp; Cagar Budaya (ODCB)</h3>
-              </div>
-            </div>
-            <p>
-              Yang menarik, di masjid ini pernah memiliki <strong>&ldquo;mustaka&rdquo;</strong> yaitu hiasan atau mahkota yang terletak di bagian paling puncak dari atap atau kubah masjid. Mustaka memiliki fungsi estetika sebagai penanda keberadaan bangunan masjid, memberikan keindahan, kemewahan, serta mempertegas simbol keagungan Islam. Selain itu juga berfungsi sebagai penutup atau puncak dari bubungan atap, terutama pada arsitektur tradisional seperti atap tajug (piramidal/bertingkat) maupun di puncak kubah modern. Mustaka ini memiliki simbolisme dan makna yang menjadi mahkota spiritual, yaitu melambangkan titik tertinggi secara spiritual dan arsitektural dari bangunan masjid.
-            </p>
-
+          `;
+        } else if (ch.num === '04') {
+          extra = `
             <div class="mustaka-symbols-grid">
               <div class="symbol-card">
                 <span class="symbol-kicker">Simbol Tauhid</span>
@@ -1104,66 +817,95 @@ document.addEventListener('DOMContentLoaded', () => {
                 <p>Berasal dari kata <em>annas</em> (manusia), melambangkan bahwa insan yang linuwih adalah yang paling dekat dengan Allah serta mampu menjaga hubungan dengan Allah (<strong>hablumminallah</strong>) dan hubungan sesama manusia (<strong>hablumminannas</strong>).</p>
               </div>
             </div>
+            ${
+              ch.odcbNote
+                ? `<div class="odcb-callout"><div class="odcb-callout-head"><span class="org-pill-gold">Rencana Pelestarian Cagar Budaya (ODCB)</span></div><p>${escHtml(ch.odcbNote)}</p></div>`
+                : ''
+            }
+          `;
+        }
 
-            <p>
-              Secara artefaktual mustaka masjid ini menjadi penanda masa peralihan dari budaya Hindu-Buddha ke Islam di Jawa; mustaka ini merupakan wujud nyata dari <strong>akulturasi budaya</strong>. Mustaka ini mengadopsi bentuk <em>Amalaka</em> atau <em>Ratna</em> yang biasa ditemukan pada puncak candi Hindu, atau bentuk meru dan punden berundak.
-            </p>
-            <p>
-              Meskipun bentuk fisiknya mengambil gaya arsitektur pra-Islam (Hindu), bagian hiasan atau ornamen pada mustaka tersebut tetap disesuaikan dengan ajaran Islam. Secara simbolik pemakaian mustaka ini bertujuan agar masyarakat yang baru beralih dari agama Hindu ke Islam tidak merasa asing, sehingga dakwah Islam dapat diterima dengan lebih damai.
-            </p>
-
-            <div class="odcb-callout">
-              <div class="odcb-callout-head">
-                <span class="org-pill-gold">Rencana Pelestarian Cagar Budaya (ODCB)</span>
-              </div>
-              <p>
-                Saat ini mustaka ini diletakkan di <strong>langgar (musholla) Darul Falah</strong> tidak jauh dari Masjid Littaqwa. Sayangnya kondisi mustaka ini banyak bagian-bagian yang sudah hilang akibat termakan usia atau karena hal lain. Nantinya mustaka ini akan dikembalikan ke masjid sebagai salah satu <strong>Objek yang Diduga sebagai Cagar Budaya (ODCB)</strong> yang harus mendapat perlindungan, bersama <strong>kentongan</strong> dan <strong>bedug</strong>.
-              </p>
-            </div>
-          </section>
-
-          <!-- BAB 5 -->
+        return `
           <section class="history-chapter">
             <div class="chapter-heading">
-              <span class="chapter-num">05</span>
+              <span class="chapter-num">${escHtml(ch.num)}</span>
               <div>
-                <span class="chapter-tag">Transformasi &amp; Masa Depan</span>
-                <h3>Wajah Kekinian &amp; Peran Inklusif Masjid Littaqwa</h3>
+                <span class="chapter-tag">${escHtml(ch.tag)}</span>
+                <h3>${escHtml(ch.title)}</h3>
               </div>
             </div>
-            <p>
-              Setelah masjid mengalami perubahan fisik dan dibangun dengan gaya arsitektural yang kekinian, Masjid Littaqwa terus berbenah melakukan pengelolaan yang lebih baik dalam melayani fungsi-fungsi terkait dengan kerohanian dan kemasyarakatan.
-            </p>
-            <p>
-              Kebutuhan di masa depan harus dapat diproyeksikan sejak awal untuk mengantarkan kehidupan keberagamaan yang lebih inklusif. Masjid harus mampu memfungsikan diri sebagai tempat ibadah umat Islam, namun secara historis dan luas juga berfungsi sebagai <strong>pusat kegiatan sosial, pendidikan, dan pemberdayaan umat</strong>.
-            </p>
+            ${formatParagraphs(ch.body)}
+            ${extra}
           </section>
+        `;
+      })
+      .join('');
+
+    return `
+      <div class="page-grid-2 profil-top-grid">
+        <div class="page-panel">
+          <span class="panel-kicker">PROFIL &amp; WARISAN SEJARAH</span>
+          <h3>${escHtml(s.namaMasjid)}</h3>
+          <p class="panel-lead">${escHtml(p.lead)}</p>
+          <div class="history-timeline">${timelineHtml}</div>
         </div>
+
+        <div class="page-stack">
+          <div class="page-photo-card">
+            <img src="assets/hero-mosque.jpg" alt="Masjid Littaqwa Plandi - Jombang" />
+            <div class="page-photo-caption">
+              <strong>Masjid &ldquo;Littaqwa&rdquo; &mdash; Masjid Tertua di Desa Plandi</strong>
+              <span>${escHtml(s.alamat)}</span>
+            </div>
+          </div>
+
+          <div class="info-stat-grid">${statsHtml}</div>
+
+          <div class="page-cta-strip">
+            <div>
+              <strong>Susunan Takmir Periode 2026&ndash;2030</strong>
+              <p>Lihat bagan lengkap kepengurusan Masjid Littaqwa.</p>
+            </div>
+            <button type="button" class="btn-detail" data-page="kepengurusan">Lihat Kepengurusan &rarr;</button>
+          </div>
+        </div>
+      </div>
+
+      <article class="history-article">
+        <div class="history-article-header">
+          <span class="org-banner-kicker">DOKUMENTASI SEJARAH RESMI</span>
+          <h2>Sejarah Masjid Littaqwa Plandi Jombang</h2>
+          <p>Jejak perjuangan, literasi Islam, arsitektur empat ruang, filosofi mustaka, dan peran Masjid Littaqwa bagi masyarakat Desa Plandi.</p>
+        </div>
+        <div class="history-article-body">${chaptersHtml}</div>
       </article>
     `;
   }
 
   function buildKeuanganPage() {
-    const kpiHtml = KEUANGAN_DATA.summary
+    const keu = cms.getData().keuangan;
+    const sum = cms.getKeuanganSummary(keu);
+
+    const kpiHtml = sum.cards
       .map(
         (s) => `
           <div class="kpi-card kpi-${s.tone}">
-            <span class="kpi-label">${s.label}</span>
-            <strong class="kpi-amount">${s.amount}</strong>
-            <span class="kpi-note">${s.note}</span>
+            <span class="kpi-label">${escHtml(s.label)}</span>
+            <strong class="kpi-amount">${escHtml(s.amount)}</strong>
+            <span class="kpi-note">${escHtml(s.note)}</span>
           </div>
         `
       )
       .join('');
 
-    const rowsHtml = KEUANGAN_DATA.transaksi
+    const rowsHtml = (keu.transaksi || [])
       .map(
         (t) => `
           <tr>
-            <td>${t.tgl}</td>
-            <td class="col-bold">${t.uraian}</td>
-            <td><span class="soft-pill">${t.kategori}</span></td>
-            <td class="col-right ${t.tipe === 'in' ? 'amt-in' : 'amt-out'}">${t.nominal}</td>
+            <td>${escHtml(t.tgl)}</td>
+            <td class="col-bold">${escHtml(t.uraian)}</td>
+            <td><span class="soft-pill">${escHtml(t.kategori)}</span></td>
+            <td class="col-right ${t.tipe === 'in' ? 'amt-in' : 'amt-out'}">${t.tipe === 'in' ? '+' : '-'} ${cms.formatRupiah(t.jumlah)}</td>
           </tr>
         `
       )
@@ -1174,8 +916,8 @@ document.addEventListener('DOMContentLoaded', () => {
       <div class="page-panel">
         <div class="panel-header-row">
           <div>
-            <h3>Rincian Mutasi Kas &mdash; ${KEUANGAN_DATA.periode}</h3>
-            <p class="panel-sub">Pembaruan terakhir: ${KEUANGAN_DATA.updated} · Bendahara Masjid Littaqwa</p>
+            <h3>Rincian Mutasi Kas &mdash; ${escHtml(keu.periode)}</h3>
+            <p class="panel-sub">Pembaruan terakhir: ${escHtml(keu.updated)} · Bendahara Masjid Littaqwa</p>
           </div>
           <button type="button" class="btn-outline-emerald" id="pagePrintBtn">Cetak Laporan</button>
         </div>
@@ -1197,50 +939,53 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function buildKegiatanPage(focusIndex = null) {
+    const slides = cms.getData().kegiatan || [];
     let featuredHtml = '';
-    if (focusIndex !== null && KEGIATAN_SLIDES[focusIndex]) {
-      const f = KEGIATAN_SLIDES[focusIndex];
+    if (focusIndex !== null && slides[focusIndex]) {
+      const f = slides[focusIndex];
       featuredHtml = `
         <div class="featured-event-card">
           <div class="featured-event-img">
-            <img src="${f.img}" alt="${f.title.replace('\n', ' ')}" />
+            <img src="${escHtml(f.img)}" alt="${escHtml(f.title.replace(/\n/g, ' '))}" />
           </div>
           <div class="featured-event-body">
-            <span class="soft-pill">${f.kategori}</span>
-            <h3>${f.title.replace('\n', ' ')}</h3>
-            <p class="panel-text">${f.detail}</p>
+            <span class="soft-pill">${escHtml(f.kategori)}</span>
+            <h3>${escHtml(f.title.replace(/\n/g, ' '))}</h3>
+            <p class="panel-text">${escHtml(f.detail)}</p>
             <div class="event-detail-meta">
-              <div><strong>Tanggal:</strong> ${f.day}, ${f.num} ${f.month} 2026</div>
-              <div><strong>Waktu:</strong> ${f.time}</div>
-              <div><strong>Lokasi:</strong> ${f.location}</div>
-              <div><strong>Pemateri / PIC:</strong> ${f.ustadz}</div>
+              <div><strong>Tanggal:</strong> ${escHtml(f.day)}, ${escHtml(f.num)} ${escHtml(f.month)} 2026</div>
+              <div><strong>Waktu:</strong> ${escHtml(f.time)}</div>
+              <div><strong>Lokasi:</strong> ${escHtml(f.location)}</div>
+              <div><strong>Pemateri / PIC:</strong> ${escHtml(f.ustadz)}</div>
             </div>
           </div>
         </div>
       `;
     }
 
-    const cardsHtml = KEGIATAN_SLIDES.map(
-      (item, idx) => `
+    const cardsHtml = slides
+      .map(
+        (item, idx) => `
         <article class="activity-card${focusIndex === idx ? ' is-highlighted' : ''}">
           <div class="activity-card-img">
-            <img src="${item.img}" alt="${item.title.replace('\n', ' ')}" />
-            <span class="activity-date-badge">${item.day}, ${item.num} ${item.month}</span>
+            <img src="${escHtml(item.img)}" alt="${escHtml(item.title.replace(/\n/g, ' '))}" />
+            <span class="activity-date-badge">${escHtml(item.day)}, ${escHtml(item.num)} ${escHtml(item.month)}</span>
           </div>
           <div class="activity-card-body">
-            <span class="soft-pill">${item.kategori}</span>
-            <h4>${item.title.replace('\n', ' ')}</h4>
-            <p>${item.detail}</p>
+            <span class="soft-pill">${escHtml(item.kategori)}</span>
+            <h4>${escHtml(item.title.replace(/\n/g, ' '))}</h4>
+            <p>${escHtml(item.detail)}</p>
             <div class="activity-meta-foot">
-              <span>${item.time}</span>
+              <span>${escHtml(item.time)}</span>
               <span>&bull;</span>
-              <span>${item.location}</span>
+              <span>${escHtml(item.location)}</span>
             </div>
-            <div class="activity-pic">Pemateri / PIC: <strong>${item.ustadz}</strong></div>
+            <div class="activity-pic">Pemateri / PIC: <strong>${escHtml(item.ustadz)}</strong></div>
           </div>
         </article>
       `
-    ).join('');
+      )
+      .join('');
 
     return `
       ${featuredHtml}
@@ -1253,28 +998,31 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function buildImamRowsHtml() {
-    return IMAM_DATA.map((row) => {
-      const badgeClass =
-        row.status === 'Berlangsung'
-          ? 'status-pill-active'
-          : row.status === 'Selesai'
-          ? 'status-pill-done'
-          : 'status-pill-next';
-      return `
-        <tr class="${row.status === 'Berlangsung' || row.status === 'Berikutnya' ? 'row-highlight' : ''}">
-          <td class="col-bold">${row.waktu}</td>
-          <td class="col-bold">${row.jam}</td>
-          <td>${row.imam}</td>
-          <td>${row.muadzin}</td>
-          <td><span class="${badgeClass}">${row.status}</span></td>
-        </tr>
-      `;
-    }).join('');
+    const imamList = cms.getData().imam || [];
+    return imamList
+      .map((row) => {
+        const badgeClass =
+          row.status === 'Berlangsung'
+            ? 'status-pill-active'
+            : row.status === 'Selesai'
+            ? 'status-pill-done'
+            : 'status-pill-next';
+        return `
+          <tr class="${row.status === 'Berlangsung' || row.status === 'Berikutnya' ? 'row-highlight' : ''}">
+            <td class="col-bold">${escHtml(row.waktu)}</td>
+            <td class="col-bold">${escHtml(row.jam)}</td>
+            <td>${escHtml(row.imam)}</td>
+            <td>${escHtml(row.muadzin)}</td>
+            <td><span class="${badgeClass}">${escHtml(row.status)}</span></td>
+          </tr>
+        `;
+      })
+      .join('');
   }
 
   function buildImamPage() {
+    renderPrayerSchedule();
     const rowsHtml = buildImamRowsHtml();
-
     return `
       <div class="page-panel">
         <div class="panel-header-row">
@@ -1303,23 +1051,26 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function buildKhotibPage() {
-    const rowsHtml = KHOTIB_DATA.map(
-      (row, idx) => `
+    const khotibList = cms.getData().khotib || [];
+    const rowsHtml = khotibList
+      .map(
+        (row, idx) => `
         <tr>
           <td class="col-center">${idx + 1}</td>
-          <td class="col-bold">${row.tgl}</td>
-          <td class="col-bold">${row.khotib}</td>
-          <td>${row.bilal}</td>
-          <td>${row.tema}</td>
+          <td class="col-bold">${escHtml(row.tgl)}</td>
+          <td class="col-bold">${escHtml(row.khotib)}</td>
+          <td>${escHtml(row.bilal)}</td>
+          <td>${escHtml(row.tema)}</td>
         </tr>
       `
-    ).join('');
+      )
+      .join('');
 
     return `
       <div class="page-panel">
         <div class="panel-header-row">
           <div>
-            <h3>Jadwal Petugas Sholat Jumat (Januari &ndash; Februari 2026)</h3>
+            <h3>Jadwal Petugas Sholat Jumat</h3>
             <p class="panel-sub">Dikelola oleh Seksi Ibadah &amp; Dakwah Masjid Littaqwa</p>
           </div>
           <button type="button" class="btn-outline-emerald" id="pagePrintBtn">Cetak Jadwal</button>
@@ -1343,25 +1094,29 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function buildArsipPage() {
-    const rowsHtml = ARSIP_DATA.map(
-      (row, idx) => `
+    const arsipList = cms.getData().arsip || [];
+    const sekList = (cms.getData().takmir.sekretaris.anggota || []).map((a) => a.nama).join(', ');
+    const rowsHtml = arsipList
+      .map(
+        (row, idx) => `
         <tr>
           <td class="col-center">${idx + 1}</td>
-          <td class="col-bold">${row.nomor}</td>
-          <td>${row.tanggal}</td>
-          <td>${row.perihal}</td>
-          <td><span class="soft-pill">${row.jenis}</span></td>
-          <td><span class="org-badge-koor">${row.status}</span></td>
+          <td class="col-bold">${escHtml(row.nomor)}</td>
+          <td>${escHtml(row.tanggal)}</td>
+          <td>${escHtml(row.perihal)}</td>
+          <td><span class="soft-pill">${escHtml(row.jenis)}</span></td>
+          <td><span class="org-badge-koor">${escHtml(row.status)}</span></td>
         </tr>
       `
-    ).join('');
+      )
+      .join('');
 
     return `
       <div class="page-panel">
         <div class="panel-header-row">
           <div>
             <h3>Arsip Surat Resmi Sekretariat Takmir</h3>
-            <p class="panel-sub">Penanggung jawab: Sekretaris Takmir (Afif Ma'shum, M.Pd)</p>
+            <p class="panel-sub">Penanggung jawab: Sekretaris Takmir (${escHtml(sekList)})</p>
           </div>
           <div class="panel-btn-group">
             <button type="button" class="btn-outline-emerald" data-page="undangan">Undangan &amp; Proposal</button>
@@ -1388,63 +1143,65 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function buildUndanganPage() {
-    const cardsHtml = UNDANGAN_DATA.map(
-      (item) => `
+    const list = cms.getData().undangan || [];
+    const cardsHtml = list
+      .map(
+        (item) => `
         <article class="doc-card">
           <div class="doc-card-top">
-            <span class="soft-pill">${item.jenis}</span>
-            <span class="org-badge-koor">${item.status}</span>
+            <span class="soft-pill">${escHtml(item.jenis)}</span>
+            <span class="org-badge-koor">${escHtml(item.status)}</span>
           </div>
-          <h4>${item.judul}</h4>
-          <p>${item.ringkas}</p>
-          <div class="doc-card-foot">${item.tanggal}</div>
+          <h4>${escHtml(item.judul)}</h4>
+          <p>${escHtml(item.ringkas)}</p>
+          <div class="doc-card-foot">${escHtml(item.tanggal)}</div>
         </article>
       `
-    ).join('');
-
-    return `
-      <div class="doc-grid">${cardsHtml}</div>
-    `;
+      )
+      .join('');
+    return `<div class="doc-grid">${cardsHtml}</div>`;
   }
 
   function buildLpjPage() {
-    const cardsHtml = LPJ_DATA.map(
-      (item) => `
+    const list = cms.getData().lpj || [];
+    const cardsHtml = list
+      .map(
+        (item) => `
         <article class="doc-card">
           <div class="doc-card-top">
-            <span class="soft-pill">${item.penanggungJawab}</span>
-            <span class="org-badge-koor">${item.status}</span>
+            <span class="soft-pill">${escHtml(item.penanggungJawab)}</span>
+            <span class="org-badge-koor">${escHtml(item.status)}</span>
           </div>
-          <h4>${item.judul}</h4>
-          <p>${item.ringkas}</p>
-          <div class="doc-card-foot">Periode: ${item.tanggal}</div>
+          <h4>${escHtml(item.judul)}</h4>
+          <p>${escHtml(item.ringkas)}</p>
+          <div class="doc-card-foot">Periode: ${escHtml(item.tanggal)}</div>
         </article>
       `
-    ).join('');
-
-    return `
-      <div class="doc-grid">${cardsHtml}</div>
-    `;
+      )
+      .join('');
+    return `<div class="doc-grid">${cardsHtml}</div>`;
   }
 
   function buildPengumumanPage(focusIndex = null) {
-    const itemsHtml = ANNOUNCEMENTS.map(
-      (ann, idx) => `
+    const list = cms.getData().pengumuman || [];
+    const itemsHtml = list
+      .map(
+        (ann, idx) => `
         <article class="announcement-full-card${focusIndex === idx ? ' is-highlighted' : ''}">
           <div class="announcement-full-thumb">
-            <img src="${ann.img}" alt="${ann.title}" />
+            <img src="${escHtml(ann.img)}" alt="${escHtml(ann.title)}" />
           </div>
           <div class="announcement-full-body">
-            <span class="soft-pill">${ann.date}</span>
-            <h3>${ann.title}</h3>
-            <p>${ann.body}</p>
+            <span class="soft-pill">${escHtml(ann.date)}</span>
+            <h3>${escHtml(ann.title)}</h3>
+            <p>${escHtml(ann.body)}</p>
             <div class="announcement-points">
-              ${ann.highlights
+              ${(ann.highlights || [])
                 .map(
                   (h) => `
                     <div class="announcement-point">
-                      <strong>${h.label}</strong>
-                      <span>${h.value}</span>
+                      <strong>${escHtml(h.label)}</strong>
+                      <span>${escHtml(h.value)}</span>
                     </div>
                   `
                 )
@@ -1453,12 +1210,13 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
         </article>
       `
-    ).join('');
-
+      )
+      .join('');
     return `<div class="announcement-full-list">${itemsHtml}</div>`;
   }
 
   function buildKontakPage() {
+    const s = cms.getData().settings;
     return `
       <div class="page-grid-2">
         <div class="page-panel">
@@ -1470,19 +1228,19 @@ document.addEventListener('DOMContentLoaded', () => {
           <div class="contact-detail-list">
             <div class="contact-detail-card">
               <strong>Alamat Masjid</strong>
-              <span>Jl. Masjid Littaqwa, Desa Plandi, Kec. Jombang, Kab. Jombang, Jawa Timur</span>
+              <span>${escHtml(s.alamatLengkap)}</span>
             </div>
             <div class="contact-detail-card">
               <strong>Telepon / WhatsApp Sekretariat</strong>
-              <span>0812 3456 7890</span>
+              <span>${escHtml(s.telepon)}</span>
             </div>
             <div class="contact-detail-card">
               <strong>Jam Layanan Sekretariat</strong>
-              <span>Setiap Hari &middot; 08:00 &ndash; 20:00 WIB</span>
+              <span>${escHtml(s.jamLayanan)}</span>
             </div>
             <div class="contact-detail-card">
               <strong>Media Resmi</strong>
-              <span>YouTube, Facebook, &amp; Instagram @MasjidLittaqwaPlandi</span>
+              <span>${escHtml(s.mediaResmi)}</span>
             </div>
           </div>
         </div>
@@ -1491,7 +1249,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <img src="assets/hero-mosque.jpg" alt="Lokasi Masjid Littaqwa Plandi - Jombang" />
           <div class="page-photo-caption">
             <strong>Terbuka untuk Seluruh Jamaah</strong>
-            <span>&ldquo;Masjid Makmur, Umat Sejahtera&rdquo;</span>
+            <span>&ldquo;${escHtml(s.motto)}&rdquo;</span>
           </div>
         </div>
       </div>
@@ -1500,65 +1258,43 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function buildSearchPage(query) {
     const q = query.trim().toLowerCase();
+    const data = cms.getData();
     const searchable = [
       {
         key: 'profil',
         title: 'Profil & Sejarah Masjid Littaqwa',
-        text: 'sejarah kiyai sadrani pangeran diponegoro perang jawa 1830 langgar kayu littaqwa thaha 132 naskah tua schmalhausen 1888 empat ruang serambi mustaka gada tauhid daun kluwih linuwih nanas annas hablumminallah hablumminannas akulturasi amalaka ratna darul falah odcb cagar budaya kentongan bedug plandi jombang'
+        text: `${data.profil.lead} ${(data.profil.chapters || []).map((c) => `${c.title} ${c.body}`).join(' ')} kiyai sadrani diponegoro mustaka thaha schmalhausen odcb`.toLowerCase()
       },
       {
         key: 'kepengurusan',
-        title: 'Kepengurusan Masjid (Susunan Takmir 2026–2030)',
-        text: [
-          TAKMIR_DATA.pelindung.nama,
-          TAKMIR_DATA.pelindung.sub,
-          ...TAKMIR_DATA.nadhir.anggota.map((a) => a.nama),
-          TAKMIR_DATA.pimpinan.ketua.nama,
-          TAKMIR_DATA.pimpinan.wakil.nama,
-          ...TAKMIR_DATA.sekretaris.anggota.map((a) => a.nama),
-          ...TAKMIR_DATA.bendahara.anggota.map((a) => a.nama),
-          ...TAKMIR_DATA.seksi.flatMap((s) => [s.nama, ...s.anggota.map((a) => a.nama)])
-        ]
-          .join(' ')
-          .toLowerCase() + ' takmir pengurus struktur bagan nadhir ketua sekretaris bendahara'
+        title: 'Kepengurusan Masjid (Susunan Takmir)',
+        text: JSON.stringify(data.takmir).toLowerCase() + ' takmir pengurus struktur bagan nadhir ketua sekretaris bendahara'
       },
-      { key: 'keuangan', title: 'Laporan Keuangan Masjid', text: 'kas infaq saldo pemasukan pengeluaran bendahara januari 2026' },
+      {
+        key: 'keuangan',
+        title: 'Laporan Keuangan Masjid',
+        text: JSON.stringify(data.keuangan).toLowerCase() + ' kas infaq saldo pemasukan pengeluaran bendahara'
+      },
       {
         key: 'kegiatan',
         title: 'Kegiatan Masjid',
-        text: KEGIATAN_SLIDES.map((s) => `${s.title} ${s.desc} ${s.ustadz} ${s.detail}`).join(' ').toLowerCase()
+        text: JSON.stringify(data.kegiatan).toLowerCase()
       },
       {
         key: 'imam',
         title: 'Jadwal Sholat & Imam 5 Waktu',
-        text: IMAM_DATA.map((i) => `${i.waktu} ${i.imam} ${i.muadzin}`).join(' ').toLowerCase() + ' sholat subuh dzuhur ashar maghrib isya'
+        text: JSON.stringify(data.imam).toLowerCase() + ' sholat subuh dzuhur ashar maghrib isya'
       },
       {
         key: 'khotib',
         title: 'Jadwal Khotib & Bilal Jumat',
-        text: KHOTIB_DATA.map((k) => `${k.khotib} ${k.bilal} ${k.tema}`).join(' ').toLowerCase() + ' jumat khutbah'
+        text: JSON.stringify(data.khotib).toLowerCase() + ' jumat khutbah'
       },
-      {
-        key: 'arsip',
-        title: 'Arsip Surat Masjid',
-        text: ARSIP_DATA.map((a) => `${a.nomor} ${a.perihal} ${a.jenis}`).join(' ').toLowerCase()
-      },
-      {
-        key: 'undangan',
-        title: 'Undangan & Proposal Kegiatan',
-        text: UNDANGAN_DATA.map((u) => `${u.judul} ${u.ringkas}`).join(' ').toLowerCase()
-      },
-      {
-        key: 'lpj',
-        title: 'Laporan Pertanggungjawaban (LPJ)',
-        text: LPJ_DATA.map((l) => `${l.judul} ${l.ringkas}`).join(' ').toLowerCase()
-      },
-      {
-        key: 'pengumuman',
-        title: 'Pengumuman Jamaah',
-        text: ANNOUNCEMENTS.map((a) => `${a.title} ${a.body}`).join(' ').toLowerCase()
-      },
-      { key: 'kontak', title: 'Kontak & Lokasi Masjid', text: 'alamat telepon whatsapp sekretariat lokasi plandi jombang' }
+      { key: 'arsip', title: 'Arsip Surat Masjid', text: JSON.stringify(data.arsip).toLowerCase() },
+      { key: 'undangan', title: 'Undangan & Proposal Kegiatan', text: JSON.stringify(data.undangan).toLowerCase() },
+      { key: 'lpj', title: 'Laporan Pertanggungjawaban (LPJ)', text: JSON.stringify(data.lpj).toLowerCase() },
+      { key: 'pengumuman', title: 'Pengumuman Jamaah', text: JSON.stringify(data.pengumuman).toLowerCase() },
+      { key: 'kontak', title: 'Kontak & Lokasi Masjid', text: JSON.stringify(data.settings).toLowerCase() + ' alamat telepon whatsapp' }
     ];
 
     const matches = searchable.filter((entry) => entry.title.toLowerCase().includes(q) || entry.text.includes(q));
@@ -1566,7 +1302,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (matches.length === 0) {
       return `
         <div class="page-panel empty-search">
-          <h3>Tidak ditemukan hasil untuk &ldquo;${query}&rdquo;</h3>
+          <h3>Tidak ditemukan hasil untuk &ldquo;${escHtml(query)}&rdquo;</h3>
           <p>Coba gunakan kata kunci lain seperti <strong>takmir</strong>, <strong>kajian</strong>, <strong>keuangan</strong>, <strong>imam</strong>, <strong>ramadhan</strong>, atau nama pengurus.</p>
           <button type="button" class="btn-detail" data-page="beranda">&larr; Kembali ke Beranda</button>
         </div>
@@ -1579,8 +1315,8 @@ document.addEventListener('DOMContentLoaded', () => {
           <article class="search-card" data-page="${m.key}" role="button" tabindex="0">
             <div>
               <span class="soft-pill">${PAGE_META[m.key].parent}</span>
-              <h4>${m.title}</h4>
-              <p>${PAGE_META[m.key].subtitle}</p>
+              <h4>${escHtml(m.title)}</h4>
+              <p>${escHtml(PAGE_META[m.key].subtitle)}</p>
             </div>
             <span class="btn-detail">Buka Halaman &rarr;</span>
           </article>
@@ -1589,7 +1325,7 @@ document.addEventListener('DOMContentLoaded', () => {
       .join('');
 
     return `
-      <div class="search-summary">Ditemukan <strong>${matches.length}</strong> halaman terkait kata kunci <strong>&ldquo;${query}&rdquo;</strong>.</div>
+      <div class="search-summary">Ditemukan <strong>${matches.length}</strong> halaman terkait kata kunci <strong>&ldquo;${escHtml(query)}&rdquo;</strong>.</div>
       <div class="search-results-grid">${cards}</div>
     `;
   }
@@ -1626,20 +1362,16 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Apply staggered reveal to home dashboard cards
   applyReveal(homeView, '.dashboard-grid > .card', 3);
 
-  // Subtle navbar shadow elevation on scroll
   const siteHeader = document.querySelector('.site-header');
   if (siteHeader) {
-    const onScroll = () => {
-      siteHeader.classList.toggle('is-scrolled', window.scrollY > 12);
-    };
+    const onScroll = () => siteHeader.classList.toggle('is-scrolled', window.scrollY > 12);
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
   }
 
-  // --- Navigation Router ---
+  // --- Navigation Router (Supports clean /login URL & hash routes) ---
   function setActiveNavGroup(group) {
     document.querySelectorAll('.nav-links [data-nav-group]').forEach((el) => {
       el.classList.toggle('active', el.dataset.navGroup === group);
@@ -1660,7 +1392,6 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function bindSubpageInteractions() {
-    // Org chart switch & print
     const switchBtns = pageView.querySelectorAll('[data-org-view]');
     const chartView = document.getElementById('orgChartView');
     const tableView = document.getElementById('orgTableView');
@@ -1684,7 +1415,6 @@ document.addEventListener('DOMContentLoaded', () => {
       printBtn.addEventListener('click', () => window.print());
     }
 
-    // Internal page links inside rendered subpage
     pageView.querySelectorAll('[data-page]').forEach((el) => {
       const go = (e) => {
         e.preventDefault();
@@ -1699,24 +1429,62 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  function updateBrowserUrl(pageKey, fromUrl) {
+    if (fromUrl) return;
+    const isHttp = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+    if (pageKey === 'login') {
+      if (isHttp) {
+        if (window.location.pathname !== '/login') {
+          window.history.pushState(null, '', '/login');
+        }
+      } else {
+        window.location.hash = '#login';
+      }
+      return;
+    }
+
+    const hashPart = pageKey === 'beranda' ? '#beranda' : `#${pageKey}`;
+    if (isHttp && (window.location.pathname === '/login' || window.location.pathname === '/admin')) {
+      window.history.pushState(null, '', `/${hashPart}`);
+    } else if (window.location.hash !== hashPart) {
+      window.history.pushState(null, '', hashPart);
+    }
+  }
+
   function navigateTo(pageKey, options = {}) {
     closeMenus();
+    const key = pageKey === 'admin' ? 'login' : pageKey;
 
-    if (!pageKey || pageKey === 'beranda' || !PAGE_META[pageKey]) {
+    if (!key || key === 'beranda' || !PAGE_META[key]) {
+      activePageKey = 'beranda';
+      activePageOptions = {};
       pageView.hidden = true;
       homeView.hidden = false;
       setActiveNavGroup('beranda');
       document.title = 'Masjid Littaqwa Plandi';
-      if (!options.fromHash && window.location.hash !== '#beranda') {
-        window.history.pushState(null, '', '#beranda');
-      }
+      updateBrowserUrl('beranda', options.fromUrl);
       window.scrollTo({ top: 0, behavior: options.instant ? 'auto' : 'smooth' });
       return;
     }
 
-    const meta = PAGE_META[pageKey];
+    activePageKey = key;
+    activePageOptions = options;
+
+    // Dedicated Admin Login & Dashboard View (/login)
+    if (key === 'login') {
+      homeView.hidden = true;
+      pageView.hidden = false;
+      setActiveNavGroup('');
+      document.title = 'Login Admin | Masjid Littaqwa Plandi';
+      updateBrowserUrl('login', options.fromUrl);
+      adminUi.render(pageView, navigateTo);
+      window.scrollTo({ top: 0, behavior: options.instant ? 'auto' : 'smooth' });
+      return;
+    }
+
+    const meta = PAGE_META[key];
     let contentHtml = '';
-    switch (pageKey) {
+    switch (key) {
       case 'profil':
         contentHtml = buildProfilPage();
         break;
@@ -1759,7 +1527,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const quickTabsHtml = QUICK_NAV_ITEMS.map(
       (item) => `
-        <button type="button" class="subpage-tab${item.key === pageKey ? ' active' : ''}" data-page="${item.key}">
+        <button type="button" class="subpage-tab${item.key === key ? ' active' : ''}" data-page="${item.key}">
           ${item.label}
         </button>
       `
@@ -1776,7 +1544,7 @@ document.addEventListener('DOMContentLoaded', () => {
               <span class="current">${meta.title}</span>
             </nav>
             <h1>${meta.title}</h1>
-            <p>${pageKey === 'pencarian' && options.query ? `Hasil pencarian untuk &ldquo;${options.query}&rdquo; di portal Masjid Littaqwa.` : meta.subtitle}</p>
+            <p>${key === 'pencarian' && options.query ? `Hasil pencarian untuk &ldquo;${escHtml(options.query)}&rdquo; di portal Masjid Littaqwa.` : meta.subtitle}</p>
           </div>
           <div class="subpage-hero-actions">
             <a href="#beranda" class="btn-back-home" data-page="beranda">&larr; Kembali ke Beranda</a>
@@ -1801,13 +1569,7 @@ document.addEventListener('DOMContentLoaded', () => {
     pageView.hidden = false;
     setActiveNavGroup(meta.navGroup);
     document.title = `${meta.title} | Masjid Littaqwa Plandi`;
-
-    if (!options.fromHash) {
-      const targetHash = pageKey === 'pencarian' ? '#pencarian' : `#${pageKey}`;
-      if (window.location.hash !== targetHash) {
-        window.history.pushState(null, '', targetHash);
-      }
-    }
+    updateBrowserUrl(key, options.fromUrl);
 
     bindSubpageInteractions();
     const activeTab = pageView.querySelector('.subpage-tab.active');
@@ -1824,16 +1586,14 @@ document.addEventListener('DOMContentLoaded', () => {
     window.scrollTo({ top: 0, behavior: options.instant ? 'auto' : 'smooth' });
   }
 
-  // Bind all static triggers across Header, Hero, Quick Access, Cards, Footer
+  // Bind all static triggers
   document.querySelectorAll('[data-page], [data-modal-key]').forEach((el) => {
     el.addEventListener('click', (e) => {
       e.preventDefault();
-      const key = el.dataset.page || el.dataset.modalKey;
-      navigateTo(key);
+      navigateTo(el.dataset.page || el.dataset.modalKey);
     });
   });
 
-  // Brand logos return to Beranda
   document.querySelectorAll('.brand-logo').forEach((logo) => {
     logo.addEventListener('click', (e) => {
       e.preventDefault();
@@ -1841,7 +1601,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Kegiatan Detail button -> open Kegiatan page focused on current slide
   const kegiatanDetailBtn = document.getElementById('kegiatanDetailBtn');
   if (kegiatanDetailBtn) {
     kegiatanDetailBtn.addEventListener('click', () => {
@@ -1849,22 +1608,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Announcement items -> open Pengumuman page focused on clicked announcement
-  document.querySelectorAll('.announcement-item').forEach((el) => {
-    const trigger = () => {
-      const idx = Number(el.dataset.announcement);
-      navigateTo('pengumuman', { focusIndex: idx });
-    };
-    el.addEventListener('click', trigger);
-    el.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        trigger();
-      }
-    });
-  });
-
-  // Mobile Menu Toggle
   if (mobileMenuBtn && navLinks) {
     mobileMenuBtn.addEventListener('click', () => {
       const open = navLinks.classList.toggle('is-open');
@@ -1873,7 +1616,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Dropdown click support on touch/mobile
   document.querySelectorAll('.has-dropdown > button').forEach((btn) => {
     btn.addEventListener('click', () => {
       const parent = btn.parentElement;
@@ -1882,7 +1624,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Search bar -> navigate directly into in-page Search Results view
   function bindSearchForm(formId, inputId) {
     const form = document.getElementById(formId);
     const input = document.getElementById(inputId);
@@ -1894,30 +1635,59 @@ document.addEventListener('DOMContentLoaded', () => {
       navigateTo('pencarian', { query });
     });
   }
-
   bindSearchForm('searchForm', 'searchInput');
   bindSearchForm('mobileSearchForm', 'mobileSearchInput');
 
-  // Close mobile menu when clicking outside navbar
   document.addEventListener('click', (e) => {
     if (!navLinks || !navLinks.classList.contains('is-open')) return;
-    if (!e.target.closest('.navbar')) {
-      closeMenus();
+    if (!e.target.closest('.navbar')) closeMenus();
+  });
+
+  function resolveRouteFromLocation() {
+    const path = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+    if (path === '/login' || path === '/admin') return 'login';
+    const hash = window.location.hash.replace(/^#/, '').trim().toLowerCase();
+    if (hash === 'login' || hash === 'admin') return 'login';
+    if (hash && PAGE_META[hash] && hash !== 'pencarian') return hash;
+    return 'beranda';
+  }
+
+  function syncRoute(instant = false) {
+    navigateTo(resolveRouteFromLocation(), { fromUrl: true, instant });
+  }
+
+  window.addEventListener('hashchange', () => syncRoute(false));
+  window.addEventListener('popstate', () => syncRoute(false));
+
+  // Subscribe to CMS real-time data & auth updates
+  cms.onDataChange(() => {
+    syncDynamicHomeAndChrome();
+    if (activePageKey !== 'beranda' && activePageKey !== 'login') {
+      navigateTo(activePageKey, Object.assign({}, activePageOptions, { fromUrl: true, instant: true }));
     }
   });
 
-  // Browser Back / Forward hash routing support
-  function syncFromHash(instant = false) {
-    const hash = window.location.hash.replace(/^#/, '').trim();
-    if (!hash || hash === 'beranda') {
-      navigateTo('beranda', { fromHash: true, instant });
-    } else if (PAGE_META[hash] && hash !== 'pencarian') {
-      navigateTo(hash, { fromHash: true, instant });
+  cms.onAuthChange((user) => {
+    adminUi.renderAdminBar(user, navigateTo);
+    if (activePageKey === 'login') {
+      adminUi.render(pageView, navigateTo);
     }
-  }
+  });
 
-  window.addEventListener('hashchange', () => syncFromHash(false));
-  if (window.location.hash && window.location.hash !== '#beranda') {
-    syncFromHash(true);
-  }
+  // Boot sequence
+  updateLiveDates();
+  cms.init().then(() => {
+    syncDynamicHomeAndChrome();
+    resetAutoSlide();
+    syncJombangPrayerTimes(true);
+    const initialRoute = resolveRouteFromLocation();
+    if (initialRoute !== 'beranda') {
+      navigateTo(initialRoute, { fromUrl: true, instant: true });
+    }
+  });
+
+  window.setInterval(() => {
+    updateLiveDates();
+    syncJombangPrayerTimes(false);
+  }, 30000);
 });

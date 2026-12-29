@@ -1,0 +1,11 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Semua jamaah dapat membaca konten portal Masjid Littaqwa,
+    // tetapi HANYA Admin yang sudah login (Firebase Authentication) yang boleh mengubah data.
+    match /littaqwa_cms/{docId} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+  }
+}
