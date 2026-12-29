@@ -1461,7 +1461,7 @@ document.addEventListener('DOMContentLoaded', () => {
       pageView.hidden = true;
       homeView.hidden = false;
       setActiveNavGroup('beranda');
-      document.title = 'Masjid Littaqwa Plandi';
+      document.title = 'E-Littaqwa';
       updateBrowserUrl('beranda', options.fromUrl);
       window.scrollTo({ top: 0, behavior: options.instant ? 'auto' : 'smooth' });
       return;
@@ -1475,7 +1475,7 @@ document.addEventListener('DOMContentLoaded', () => {
       homeView.hidden = true;
       pageView.hidden = false;
       setActiveNavGroup('');
-      document.title = 'Login Admin | Masjid Littaqwa Plandi';
+      document.title = 'Login Admin | E-Littaqwa';
       updateBrowserUrl('login', options.fromUrl);
       adminUi.render(pageView, navigateTo);
       window.scrollTo({ top: 0, behavior: options.instant ? 'auto' : 'smooth' });
@@ -1568,7 +1568,7 @@ document.addEventListener('DOMContentLoaded', () => {
     homeView.hidden = true;
     pageView.hidden = false;
     setActiveNavGroup(meta.navGroup);
-    document.title = `${meta.title} | Masjid Littaqwa Plandi`;
+    document.title = `${meta.title} | E-Littaqwa`;
     updateBrowserUrl(key, options.fromUrl);
 
     bindSubpageInteractions();
