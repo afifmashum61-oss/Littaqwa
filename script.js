@@ -1162,10 +1162,10 @@ document.addEventListener('DOMContentLoaded', () => {
       .map(
         (t) => `
           <tr>
-            <td>${escHtml(t.tgl)}</td>
-            <td class="col-bold">${escHtml(t.uraian)}</td>
-            <td><span class="soft-pill">${escHtml(t.kategori)}</span></td>
-            <td class="col-right ${t.tipe === 'in' ? 'amt-in' : 'amt-out'}">${t.tipe === 'in' ? '+' : '-'} ${cms.formatRupiah(t.jumlah)}</td>
+            <td data-label="Tanggal" class="col-date">${escHtml(t.tgl)}</td>
+            <td data-label="Uraian" class="col-bold col-uraian">${escHtml(t.uraian)}</td>
+            <td data-label="Kategori"><span class="soft-pill">${escHtml(t.kategori)}</span></td>
+            <td data-label="Nominal" class="col-right col-nominal ${t.tipe === 'in' ? 'amt-in' : 'amt-out'}"><span class="nominal-val">${t.tipe === 'in' ? '+' : '-'} ${cms.formatRupiah(t.jumlah)}</span></td>
           </tr>
         `
       )
@@ -1181,8 +1181,8 @@ document.addEventListener('DOMContentLoaded', () => {
           </div>
           <button type="button" class="btn-outline-emerald" id="pagePrintBtn">Cetak Laporan</button>
         </div>
-        <div class="sk-table-wrap">
-          <table class="sk-table">
+        <div class="sk-table-wrap keuangan-table-wrap">
+          <table class="sk-table keuangan-table">
             <thead>
               <tr>
                 <th>TANGGAL</th>

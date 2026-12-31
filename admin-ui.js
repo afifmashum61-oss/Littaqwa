@@ -412,11 +412,11 @@
         .map(
           (t, i) => `
           <tr>
-            <td>${esc(t.tgl)}</td>
-            <td class="col-bold">${esc(t.uraian)}</td>
-            <td><span class="soft-pill">${esc(t.kategori)}</span></td>
-            <td class="col-right ${t.tipe === 'in' ? 'amt-in' : 'amt-out'}">${t.tipe === 'in' ? '+' : '-'} ${cms.formatRupiah(t.jumlah)}</td>
-            <td class="col-center">
+            <td data-label="Tanggal" class="col-date">${esc(t.tgl)}</td>
+            <td data-label="Uraian" class="col-bold col-uraian">${esc(t.uraian)}</td>
+            <td data-label="Kategori"><span class="soft-pill">${esc(t.kategori)}</span></td>
+            <td data-label="Nominal" class="col-right col-nominal ${t.tipe === 'in' ? 'amt-in' : 'amt-out'}"><span class="nominal-val">${t.tipe === 'in' ? '+' : '-'} ${cms.formatRupiah(t.jumlah)}</span></td>
+            <td data-label="Aksi" class="col-center">
               <button type="button" class="btn-admin-sm is-danger" data-del-trx="${i}">Hapus</button>
             </td>
           </tr>
@@ -479,8 +479,8 @@
           </div>
         </form>
 
-        <div class="sk-table-wrap">
-          <table class="sk-table">
+        <div class="sk-table-wrap keuangan-table-wrap">
+          <table class="sk-table keuangan-table">
             <thead>
               <tr>
                 <th>TANGGAL</th>
