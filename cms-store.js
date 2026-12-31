@@ -126,6 +126,36 @@
     },
     kegiatan: [
       {
+        day: 'Jum’at',
+        num: '16',
+        month: 'Okt',
+        title: 'Pengajian Rutin\nSelapanan',
+        time: '19:00 WIB - Selesai',
+        location: 'Masjid Littaqwa Plandi',
+        desc: 'Bersama KH. Nur Hadi (Mbah Bolong), dimeriahkan Group Banjari Remaja Masjid Littaqwa.',
+        img: 'assets/selapanan-okt-2026.jpg',
+        ustadz: 'KH. Nur Hadi (Mbah Bolong) — Pengasuh PP. Falahul Muhibbin (Watugaluh - Diwek - Jombang)',
+        kategori: 'Pengajian Selapanan',
+        dimeriahkan: 'Group Banjari Remaja Masjid Littaqwa Plandi Jombang',
+        detail:
+          'Hadirilah Pengajian Rutin Selapanan Masjid Littaqwa Plandi bersama KH. Nur Hadi (Mbah Bolong), Pengasuh PP. Falahul Muhibbin (Watugaluh - Diwek - Jombang). Dimeriahkan oleh Group Banjari Remaja Masjid Littaqwa Plandi Jombang.'
+      },
+      {
+        day: 'Jum’at',
+        num: '20',
+        month: 'Nov',
+        title: 'Pengajian Rutin\nSelapanan',
+        time: '19:00 WIB - Selesai',
+        location: 'Masjid Littaqwa Plandi',
+        desc: 'Bersama Ust. Akhmad Muzakki, M.Pd.I (Kaliwungu Jombang), dimeriahkan Group Banjari Remaja Masjid Littaqwa.',
+        img: 'assets/selapanan-nov-2026.jpg',
+        ustadz: 'Ust. Akhmad Muzakki, M.Pd.I — Kaliwungu Jombang',
+        kategori: 'Pengajian Selapanan',
+        dimeriahkan: 'Group Banjari Remaja Masjid Littaqwa Plandi Jombang',
+        detail:
+          'Hadirilah Pengajian Rutin Selapanan Masjid Littaqwa Plandi bersama Ust. Akhmad Muzakki, M.Pd.I (Kaliwungu Jombang). Dimeriahkan oleh Group Banjari Remaja Masjid Littaqwa Plandi Jombang.'
+      },
+      {
         day: 'Rabu',
         num: '28',
         month: 'Jan',
@@ -526,6 +556,17 @@
           if (partial[k] && !Array.isArray(partial[k]) && Array.isArray(partial[k].petugas) && Array.isArray(partial[k].bulan)) {
             base[k] = Object.assign({}, base[k], partial[k]);
           }
+        } else if (k === 'kegiatan' && Array.isArray(partial[k])) {
+          // Ensure official Pengajian Rutin Selapanan flyers appear even when older Firestore data exists
+          const existingImgs = new Set(partial[k].map((item) => item && item.img));
+          const missingSelapanan = base[k].filter(
+            (item) =>
+              item &&
+              /selapanan/i.test(item.kategori || '') &&
+              item.img &&
+              !existingImgs.has(item.img)
+          );
+          base[k] = missingSelapanan.length ? [...missingSelapanan, ...partial[k]] : partial[k];
         } else if (Array.isArray(base[k])) {
           base[k] = Array.isArray(partial[k]) ? partial[k] : base[k];
         } else if (typeof base[k] === 'object') {

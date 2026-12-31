@@ -400,6 +400,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const applyValues = () => {
       imgEl.src = item.img;
       imgEl.alt = item.title.replace(/\n/g, ' ');
+      const thumbWrap = imgEl.parentElement;
+      if (thumbWrap) {
+        thumbWrap.classList.toggle('is-poster', /selapanan/i.test(item.kategori || '') || /selapanan/i.test(item.img || ''));
+      }
       dayEl.textContent = item.day;
       numEl.textContent = item.num;
       monthEl.textContent = item.month;
@@ -1184,13 +1188,71 @@ document.addEventListener('DOMContentLoaded', () => {
     `;
   }
 
+  function buildSelapananWaHref(item) {
+    const title = (item.title || 'Pengajian Rutin Selapanan').replace(/\n/g, ' ');
+    const lines = [
+      'Assalamu’alaikum Warahmatullahi Wabarakatuh.',
+      '',
+      `Hadirilah *${title}* Masjid Littaqwa Plandi - Jombang:`,
+      `• Bersama : ${item.ustadz || '-'}`,
+      `• Hari/Tanggal : ${item.day}, ${item.num} ${item.month} 2026`,
+      `• Waktu : ${item.time}`,
+      `• Tempat : ${item.location}`,
+      item.dimeriahkan ? `• Dimeriahkan Oleh : ${item.dimeriahkan}` : '',
+      '',
+      'Mari hadir bersama keluarga dan jamaah. Jazakumullahu khairan katsiran.',
+      'Wassalamu’alaikum Warahmatullahi Wabarakatuh.'
+    ].filter(Boolean);
+    return `https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`;
+  }
+
+  function openPosterLightbox(src, caption) {
+    const existing = document.getElementById('posterLightbox');
+    if (existing) existing.remove();
+    const el = document.createElement('div');
+    el.id = 'posterLightbox';
+    el.className = 'poster-lightbox';
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-modal', 'true');
+    el.innerHTML = `
+      <div class="poster-lightbox-card">
+        <div class="poster-lightbox-head">
+          <strong>${escHtml(caption || 'Poster Kegiatan Masjid Littaqwa')}</strong>
+          <button type="button" class="poster-lightbox-close" aria-label="Tutup">&times;</button>
+        </div>
+        <div class="poster-lightbox-body">
+          <img src="${escHtml(src)}" alt="${escHtml(caption || 'Poster Kegiatan')}" />
+        </div>
+      </div>
+    `;
+    const close = () => {
+      document.removeEventListener('keydown', onKey);
+      el.remove();
+    };
+    const onKey = (e) => {
+      if (e.key === 'Escape') close();
+    };
+    document.addEventListener('keydown', onKey);
+    el.addEventListener('click', (e) => {
+      if (e.target === el) close();
+    });
+    const closeBtn = el.querySelector('.poster-lightbox-close');
+    if (closeBtn) closeBtn.addEventListener('click', close);
+    document.body.appendChild(el);
+  }
+
   function buildKegiatanPage(focusIndex = null) {
     const slides = cms.getData().kegiatan || [];
+    const indexed = slides.map((item, idx) => ({ item, idx }));
+    const selapananList = indexed.filter(({ item }) => /selapanan/i.test(item.kategori || '') || /selapanan/i.test(item.title || ''));
+    const otherList = indexed.filter(({ item }) => !(/selapanan/i.test(item.kategori || '') || /selapanan/i.test(item.title || '')));
+
     let featuredHtml = '';
     if (focusIndex !== null && slides[focusIndex]) {
       const f = slides[focusIndex];
+      const isPoster = /selapanan/i.test(f.kategori || '') || /selapanan/i.test(f.img || '');
       featuredHtml = `
-        <div class="featured-event-card">
+        <div class="featured-event-card${isPoster ? ' is-poster-featured' : ''}">
           <div class="featured-event-img">
             <img src="${escHtml(f.img)}" alt="${escHtml(f.title.replace(/\n/g, ' '))}" />
           </div>
@@ -1203,15 +1265,68 @@ document.addEventListener('DOMContentLoaded', () => {
               <div><strong>Waktu:</strong> ${escHtml(f.time)}</div>
               <div><strong>Lokasi:</strong> ${escHtml(f.location)}</div>
               <div><strong>Pemateri / PIC:</strong> ${escHtml(f.ustadz)}</div>
+              ${f.dimeriahkan ? `<div><strong>Dimeriahkan:</strong> ${escHtml(f.dimeriahkan)}</div>` : ''}
             </div>
           </div>
         </div>
       `;
     }
 
-    const cardsHtml = slides
+    const selapananSectionHtml = selapananList.length
+      ? `
+        <div class="selapanan-section">
+          <div class="selapanan-header">
+            <div>
+              <span class="org-pill-gold">AGENDA UNGGULAN &middot; PENGAJIAN RUTIN SELAPANAN</span>
+              <h3>Jadwal Pengajian Rutin Selapanan Masjid Littaqwa</h3>
+              <p>Pengajian umum rutin selapanan bersama para kiai dan ustadz, dimeriahkan Group Banjari Remaja Masjid Littaqwa Plandi Jombang.</p>
+            </div>
+          </div>
+          <div class="selapanan-grid">
+            ${selapananList
+              .map(({ item, idx }) => {
+                const fullCaption = `${item.title.replace(/\n/g, ' ')} — ${item.ustadz} (${item.day}, ${item.num} ${item.month} 2026)`;
+                return `
+                  <article class="selapanan-card${focusIndex === idx ? ' is-highlighted' : ''}">
+                    <button type="button" class="selapanan-poster-btn" data-poster-src="${escHtml(item.img)}" data-poster-caption="${escHtml(fullCaption)}" aria-label="Perbesar poster ${escHtml(item.ustadz)}">
+                      <img src="${escHtml(item.img)}" alt="${escHtml(fullCaption)}" />
+                      <span class="selapanan-zoom-pill">&#128269; Lihat Poster Penuh</span>
+                    </button>
+                    <div class="selapanan-card-body">
+                      <div class="selapanan-card-badges">
+                        <span class="soft-pill">${escHtml(item.kategori)}</span>
+                        <span class="selapanan-date-pill">${escHtml(item.day)}, ${escHtml(item.num)} ${escHtml(item.month)} 2026</span>
+                      </div>
+                      <h4>${escHtml(item.title.replace(/\n/g, ' '))}</h4>
+                      <div class="selapanan-speaker">
+                        <span>Bersama:</span>
+                        <strong>${escHtml(item.ustadz)}</strong>
+                      </div>
+                      <ul class="selapanan-meta-list">
+                        <li><strong>Waktu:</strong> ${escHtml(item.time)}</li>
+                        <li><strong>Tempat:</strong> ${escHtml(item.location)}</li>
+                        ${item.dimeriahkan ? `<li><strong>Dimeriahkan:</strong> ${escHtml(item.dimeriahkan)}</li>` : ''}
+                      </ul>
+                      <div class="selapanan-card-actions">
+                        <button type="button" class="btn-outline-emerald" data-poster-src="${escHtml(item.img)}" data-poster-caption="${escHtml(fullCaption)}">Perbesar Poster</button>
+                        <a href="${buildSelapananWaHref(item)}" target="_blank" rel="noopener" class="btn-wa-remind">
+                          <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 2a8 8 0 0 0-6.8 12.2L2 18l3.9-1.1A8 8 0 1 0 10 2Zm4.4 11.2c-.2.5-1.1 1-1.5 1.1-.4.1-.9.1-1.5-.1-.4-.1-.9-.3-1.5-.6-2.6-1.1-4.3-3.8-4.4-4-.1-.2-1-1.4-1-2.6 0-1.2.6-1.8.9-2 .2-.2.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .6l-.4.5c-.2.2-.3.3-.1.6.2.4.9 1.5 2 2.4 1.3 1.1 2.4 1.5 2.7 1.6.3.1.5.1.7-.1l.8-.9c.2-.2.4-.2.6-.1l1.8.9c.2.1.4.2.5.3.1.2.1.7-.1 1.2Z"/></svg>
+                          <span>Bagikan WA</span>
+                        </a>
+                      </div>
+                    </div>
+                  </article>
+                `;
+              })
+              .join('')}
+          </div>
+        </div>
+      `
+      : '';
+
+    const cardsHtml = otherList
       .map(
-        (item, idx) => `
+        ({ item, idx }) => `
         <article class="activity-card${focusIndex === idx ? ' is-highlighted' : ''}">
           <div class="activity-card-img">
             <img src="${escHtml(item.img)}" alt="${escHtml(item.title.replace(/\n/g, ' '))}" />
@@ -1235,8 +1350,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     return `
       ${featuredHtml}
+      ${selapananSectionHtml}
       <div class="section-subheading">
-        <h3>Seluruh Agenda Kegiatan Masjid Littaqwa</h3>
+        <h3>Agenda Kegiatan Masjid Littaqwa Lainnya</h3>
         <p>Ikuti berbagai kegiatan dakwah, pendidikan, dan sosial bersama jamaah.</p>
       </div>
       <div class="activity-grid">${cardsHtml}</div>
@@ -1882,6 +1998,13 @@ document.addEventListener('DOMContentLoaded', () => {
     if (printBtn) {
       printBtn.addEventListener('click', () => window.print());
     }
+
+    // Selapanan poster zoom lightbox
+    pageView.querySelectorAll('[data-poster-src]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        openPosterLightbox(btn.dataset.posterSrc, btn.dataset.posterCaption);
+      });
+    });
 
     // Khotib reminder copy buttons inside subpage
     bindReminderCopyButtons(pageView, cms.getData().khotib);
