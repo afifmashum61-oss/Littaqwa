@@ -382,7 +382,7 @@
     ],
     khotib: {
       tahun: '2026',
-      catatan: 'BAGI PETUGAS YANG BERHALANGAN DIMOHON UNTUK MENGINFORMASIKAN KEPADA KETUA TAKMIR DI NO : 0815-5954-5412',
+      catatan: 'BAGI PETUGAS YANG BERHALANGAN DIMOHON UNTUK MENGINFORMASIKAN KEPADA KETUA TAKMIR DI NO : 628563069703',
       petugas: [
         { no: 1, khotib: 'Fahrurrozi, M.Si', bilal: 'Misbahul Munir', muadzin: 'Abd. Gofur', ket: 'Legi' },
         { no: 2, khotib: 'Abdurrohman', bilal: 'Misnan', muadzin: 'Suparman', ket: 'Pon' },
@@ -555,6 +555,9 @@
           // Auto-upgrade legacy array khotib format to the full 12-month official structure
           if (partial[k] && !Array.isArray(partial[k]) && Array.isArray(partial[k].petugas) && Array.isArray(partial[k].bulan)) {
             base[k] = Object.assign({}, base[k], partial[k]);
+            if (typeof base[k].catatan === 'string' && /0815-?5954-?5412/.test(base[k].catatan)) {
+              base[k].catatan = base[k].catatan.replace(/0815-?5954-?5412/g, '628563069703');
+            }
           }
         } else if (k === 'kegiatan' && Array.isArray(partial[k])) {
           // Ensure official Pengajian Rutin Selapanan flyers appear even when older Firestore data exists

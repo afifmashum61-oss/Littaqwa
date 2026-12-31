@@ -676,7 +676,7 @@ document.addEventListener('DOMContentLoaded', () => {
         ? 'Pengingat persiapan jadwal petugas Sholat Jum’at pekan depan Masjid Littaqwa Plandi - Jombang:'
         : 'Mengingatkan jadwal petugas Sholat Jum’at Masjid Littaqwa Plandi - Jombang:';
     const pasaranTxt = entry.pasaran ? ` (${entry.pasaran})` : '';
-    const catatan = (kh && kh.catatan) || 'Bagi petugas yang berhalangan dimohon menginformasikan kepada Ketua Takmir di No: 0815-5954-5412.';
+    const catatan = (kh && kh.catatan) || 'Bagi petugas yang berhalangan dimohon menginformasikan kepada Ketua Takmir di No: 628563069703.';
 
     return [
       'Assalamu’alaikum Warahmatullahi Wabarakatuh.',
@@ -1651,7 +1651,7 @@ document.addEventListener('DOMContentLoaded', () => {
         </div>
 
         <div class="khotib-notice-box">
-          <strong>Catatan:</strong> ${escHtml(kh.catatan)}
+          <strong>Catatan:</strong> ${escHtml(kh.catatan).replace(/628563069703/g, '<a href="https://wa.me/628563069703" target="_blank" rel="noopener" style="color:#0d4a2b;text-decoration:underline;font-weight:800;">628563069703</a>')}
         </div>
       </div>
     `;
