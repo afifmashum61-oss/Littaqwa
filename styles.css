@@ -5844,3 +5844,110 @@ a {
     min-width: 130px;
   }
 }
+
+/* ==========================================================================
+   MOBILE PNG DOWNLOAD / SHARE SHEET (iOS, Android & In-App Browsers)
+   ========================================================================== */
+
+.png-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(7, 36, 20, 0.72);
+  backdrop-filter: blur(4px);
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+}
+
+.png-sheet-card {
+  width: 100%;
+  max-width: 440px;
+  max-height: 92vh;
+  background: #ffffff;
+  border-radius: 18px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 22px 54px rgba(5, 28, 15, 0.36);
+}
+
+.png-sheet-head {
+  background: linear-gradient(95deg, #0d4b2b 0%, #165e37 100%);
+  color: #ffffff;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 2px solid #d9b44a;
+}
+
+.png-sheet-head strong {
+  display: block;
+  font-size: 15px;
+}
+
+.png-sheet-head span {
+  display: block;
+  font-size: 12px;
+  color: rgba(244, 248, 245, 0.85);
+}
+
+.png-sheet-close {
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.png-sheet-preview {
+  background: #edf3ef;
+  padding: 12px;
+  overflow-y: auto;
+  display: flex;
+  justify-content: center;
+  max-height: 48vh;
+}
+
+.png-sheet-preview img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 6px;
+  box-shadow: 0 8px 22px rgba(10, 46, 25, 0.18);
+  -webkit-touch-callout: default;
+}
+
+.png-sheet-tip {
+  padding: 10px 16px 4px;
+  font-size: 12.2px;
+  color: #365242;
+  line-height: 1.48;
+  text-align: center;
+}
+
+.png-sheet-actions {
+  padding: 10px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.png-sheet-actions .btn-admin-primary,
+.png-sheet-actions .btn-admin-outline {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  text-decoration: none;
+  box-sizing: border-box;
+}

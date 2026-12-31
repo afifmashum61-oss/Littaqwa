@@ -1,36 +1,99 @@
 // ==========================================================================
 // Masjid Littaqwa — Official Letter & Invitation PNG Template Generator
 // Formal Indonesian Organizational Letter Format (A4 HD: 1240 x 1754 px)
-// Features: Official KOP Surat, Justified Paragraphs, Crisp Signatures
+// Features: Official KOP Surat, Justified Paragraphs, Crisp Signatures,
+//           Cross-Device Mobile Download + Web Share API + Save Sheet
 // ==========================================================================
 
 (function () {
   const CANVAS_W = 1240;
   const CANVAS_H = 1754;
-  let cachedLogoImg = null;
+  let cachedSvgLogo = null;
+  let cachedRasterLogo = null;
+  let activeSheetCleanup = null;
 
-  function loadLogoImage() {
-    if (cachedLogoImg && cachedLogoImg.complete && cachedLogoImg.naturalWidth > 0) {
-      return Promise.resolve(cachedLogoImg);
-    }
+  function isMobileDevice() {
+    const ua = navigator.userAgent || '';
+    const mobileUa = /Android|iPhone|iPad|iPod|IEMobile|Opera Mini|Mobile|FBAN|FBAV|Instagram|Line|WhatsApp/i.test(ua);
+    const touchTablet = (navigator.maxTouchPoints || 0) > 1 && window.innerWidth <= 1024;
+    const narrowViewport = window.matchMedia && window.matchMedia('(max-width: 768px)').matches;
+    return Boolean(mobileUa || touchTablet || narrowViewport);
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function loadImageUrl(src) {
     return new Promise((resolve) => {
       const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.onload = () => {
-        cachedLogoImg = img;
-        resolve(img);
-      };
-      img.onerror = () => {
-        const fb = new Image();
-        fb.onload = () => {
-          cachedLogoImg = fb;
-          resolve(fb);
-        };
-        fb.onerror = () => resolve(null);
-        fb.src = 'assets/logo-kop.png';
-      };
-      img.src = 'assets/logo-kop.svg';
+      if (!src.startsWith('data:')) {
+        img.crossOrigin = 'anonymous';
+      }
+      img.onload = () => resolve(img.naturalWidth > 0 ? img : null);
+      img.onerror = () => resolve(null);
+      img.src = src;
     });
+  }
+
+  async function loadRasterLogo() {
+    if (cachedRasterLogo && cachedRasterLogo.complete && cachedRasterLogo.naturalWidth > 0) {
+      return cachedRasterLogo;
+    }
+    const img = await loadImageUrl('assets/logo-kop.png');
+    if (img) {
+      cachedRasterLogo = img;
+    }
+    return img;
+  }
+
+  async function loadLogoImage(preferRaster = false) {
+    if (preferRaster) {
+      return loadRasterLogo();
+    }
+    if (cachedSvgLogo && cachedSvgLogo.complete && cachedSvgLogo.naturalWidth > 0) {
+      return cachedSvgLogo;
+    }
+    // Inline SVG as data URI so iOS Safari / Android WebView will not taint canvas
+    try {
+      const res = await fetch('assets/logo-kop.svg', { cache: 'force-cache' });
+      if (res.ok) {
+        const svgText = await res.text();
+        const dataUri = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgText)}`;
+        const svgImg = await loadImageUrl(dataUri);
+        if (svgImg) {
+          cachedSvgLogo = svgImg;
+          return svgImg;
+        }
+      }
+    } catch (_) {
+      // Fall through to raster PNG fallback
+    }
+    return loadRasterLogo();
+  }
+
+  // Preload both SVG & PNG logos immediately so user tap stays inside browser gesture window
+  loadLogoImage(false);
+  loadRasterLogo();
+
+  function drawRoundedRectPath(ctx, x, y, w, h, r) {
+    const radius = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + radius, y);
+    ctx.lineTo(x + w - radius, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+    ctx.lineTo(x + w, y + h - radius);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+    ctx.lineTo(x + radius, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+    ctx.lineTo(x, y + radius);
+    ctx.quadraticCurveTo(x, y, x + radius, y);
+    ctx.closePath();
   }
 
   function wrapLines(ctx, text, maxWidth) {
@@ -194,9 +257,9 @@
     );
   }
 
-  async function renderToCanvas(canvas, rawConfig = {}) {
+  async function renderToCanvas(canvas, rawConfig = {}, options = {}) {
     const cfg = buildDefaultConfig(rawConfig);
-    const logo = await loadLogoImage();
+    const logo = await loadLogoImage(Boolean(options.preferRaster));
     const isElegan = cfg.style === 'elegan';
 
     canvas.width = CANVAS_W;
@@ -399,8 +462,7 @@
           ctx.fillStyle = '#f4faf6';
           ctx.strokeStyle = '#cbe0d2';
           ctx.lineWidth = 1.8;
-          ctx.beginPath();
-          ctx.roundRect(marginX + 24, y - 6, contentW - 48, boxH, 10);
+          drawRoundedRectPath(ctx, marginX + 24, y - 6, contentW - 48, boxH, 10);
           ctx.fill();
           ctx.stroke();
           ctx.fillStyle = '#0d4a2b';
@@ -476,18 +538,212 @@
     ctx.fillRect(rightColX - sW / 2, nameY + 6, sW, 1.8);
   }
 
+  function dataUrlToBlob(dataUrl) {
+    const parts = dataUrl.split(',');
+    const mimeMatch = parts[0].match(/:(.*?);/);
+    const mime = mimeMatch ? mimeMatch[1] : 'image/png';
+    const binary = atob(parts[1]);
+    const len = binary.length;
+    const bytes = new Uint8Array(len);
+    for (let i = 0; i < len; i += 1) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return new Blob([bytes], { type: mime });
+  }
+
+  function blobToDataUrl(blob) {
+    return new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onloadend = () => resolve(typeof reader.result === 'string' ? reader.result : '');
+      reader.onerror = () => resolve('');
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  function canvasToPngBlob(canvas) {
+    return new Promise((resolve, reject) => {
+      try {
+        if (typeof canvas.toBlob === 'function') {
+          canvas.toBlob(
+            (blob) => {
+              if (blob && blob.size > 0) {
+                resolve(blob);
+                return;
+              }
+              try {
+                resolve(dataUrlToBlob(canvas.toDataURL('image/png', 1.0)));
+              } catch (err) {
+                reject(err);
+              }
+            },
+            'image/png',
+            1.0
+          );
+        } else {
+          resolve(dataUrlToBlob(canvas.toDataURL('image/png', 1.0)));
+        }
+      } catch (err) {
+        reject(err);
+      }
+    });
+  }
+
+  function triggerBlobDownload(blob, fileName) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = fileName;
+    link.rel = 'noopener';
+    link.style.display = 'none';
+    document.body.appendChild(link);
+    link.click();
+    setTimeout(() => {
+      if (link.parentNode) {
+        link.parentNode.removeChild(link);
+      }
+    }, 250);
+    setTimeout(() => {
+      URL.revokeObjectURL(url);
+    }, 8000);
+  }
+
+  function closeMobileDownloadSheet() {
+    if (typeof activeSheetCleanup === 'function') {
+      activeSheetCleanup();
+      activeSheetCleanup = null;
+    }
+    const existing = document.getElementById('mobilePngSheet');
+    if (existing) {
+      existing.remove();
+    }
+  }
+
+  async function openMobileDownloadSheet(blob, fileName, titleText) {
+    closeMobileDownloadSheet();
+
+    const blobUrl = URL.createObjectURL(blob);
+    // Data URL allows iOS Safari & Android in-app browsers to support Long-Press -> Save Image reliably
+    const dataUrl = (await blobToDataUrl(blob)) || blobUrl;
+
+    let canNativeShare = false;
+    let shareFile = null;
+    try {
+      if (typeof File === 'function' && navigator.share) {
+        shareFile = new File([blob], fileName, { type: 'image/png' });
+        canNativeShare = typeof navigator.canShare === 'function'
+          ? navigator.canShare({ files: [shareFile] })
+          : false;
+      }
+    } catch (_) {
+      canNativeShare = false;
+    }
+
+    const backdrop = document.createElement('div');
+    backdrop.id = 'mobilePngSheet';
+    backdrop.className = 'png-sheet-backdrop';
+    backdrop.setAttribute('role', 'dialog');
+    backdrop.setAttribute('aria-modal', 'true');
+    backdrop.setAttribute('aria-label', 'Simpan Template PNG');
+
+    backdrop.innerHTML = `
+      <div class="png-sheet-card">
+        <div class="png-sheet-head">
+          <div>
+            <strong>Template Surat Siap Disimpan</strong>
+            <span>${escapeHtml(titleText || fileName)}</span>
+          </div>
+          <button type="button" class="png-sheet-close" id="pngSheetCloseBtn" aria-label="Tutup">&times;</button>
+        </div>
+        <div class="png-sheet-preview">
+          <img src="${dataUrl}" alt="${escapeHtml(titleText || 'Template Surat Masjid Littaqwa')}" />
+        </div>
+        <p class="png-sheet-tip">
+          Jika unduhan tidak otomatis tersimpan di browser HP Anda, klik tombol di bawah atau <strong>tekan &amp; tahan gambar</strong> di atas lalu pilih <strong>Simpan Gambar</strong>.
+        </p>
+        <div class="png-sheet-actions">
+          <button type="button" class="btn-admin-primary" id="pngSheetDlBtn">&#11015; Unduh File PNG</button>
+          ${canNativeShare ? '<button type="button" class="btn-admin-outline" id="pngSheetShareBtn">&#128228; Bagikan ke WhatsApp / Galeri</button>' : ''}
+          <a href="${blobUrl}" target="_blank" rel="noopener" class="btn-admin-outline" id="pngSheetOpenBtn">&#128065; Buka Gambar Penuh</a>
+        </div>
+      </div>
+    `;
+
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        closeMobileDownloadSheet();
+      }
+    };
+
+    activeSheetCleanup = () => {
+      document.removeEventListener('keydown', onKeyDown);
+      setTimeout(() => {
+        URL.revokeObjectURL(blobUrl);
+      }, 2000);
+    };
+
+    document.addEventListener('keydown', onKeyDown);
+    document.body.appendChild(backdrop);
+
+    const closeBtn = backdrop.querySelector('#pngSheetCloseBtn');
+    const dlBtn = backdrop.querySelector('#pngSheetDlBtn');
+    const shareBtn = backdrop.querySelector('#pngSheetShareBtn');
+
+    if (closeBtn) {
+      closeBtn.addEventListener('click', closeMobileDownloadSheet);
+    }
+
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) {
+        closeMobileDownloadSheet();
+      }
+    });
+
+    if (dlBtn) {
+      dlBtn.addEventListener('click', () => {
+        triggerBlobDownload(blob, fileName);
+      });
+    }
+
+    if (shareBtn && shareFile) {
+      shareBtn.addEventListener('click', async () => {
+        try {
+          await navigator.share({
+            files: [shareFile],
+            title: titleText || 'Template Surat Masjid Littaqwa',
+            text: 'Template surat resmi Masjid Littaqwa Plandi - Jombang'
+          });
+        } catch (_) {
+          // User canceled native share sheet; ignore silently
+        }
+      });
+    }
+  }
+
   async function downloadPng(config = {}, filename = '') {
     const canvas = document.createElement('canvas');
-    await renderToCanvas(canvas, config);
+    await renderToCanvas(canvas, config, { preferRaster: false });
+
+    let blob = null;
+    try {
+      blob = await canvasToPngBlob(canvas);
+    } catch (_) {
+      // SecurityError fallback (e.g., older Safari/WebView SVG taint): re-render with raster PNG logo
+      await renderToCanvas(canvas, config, { preferRaster: true });
+      blob = await canvasToPngBlob(canvas);
+    }
+
     const slug = String(filename || config.perihal || 'template-surat-masjid-littaqwa')
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/(^-|-$)/g, '')
       .slice(0, 60);
-    const link = document.createElement('a');
-    link.download = `${slug || 'surat-masjid-littaqwa'}.png`;
-    link.href = canvas.toDataURL('image/png', 1.0);
-    link.click();
+    const fileName = `${slug || 'surat-masjid-littaqwa'}.png`;
+
+    triggerBlobDownload(blob, fileName);
+
+    if (isMobileDevice()) {
+      await openMobileDownloadSheet(blob, fileName, config.perihal || filename || fileName);
+    }
   }
 
   window.LITTAQWA_LETTER = {
