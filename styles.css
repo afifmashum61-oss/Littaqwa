@@ -6286,3 +6286,438 @@ a {
   text-decoration: none;
   box-sizing: border-box;
 }
+
+/* ==========================================================================
+   AUTOMATIC ADZAN CONTROL BAR & FLOATING PLAYER
+   ========================================================================== */
+
+.adzan-control-bar {
+  margin: 10px 16px 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f3f9f5;
+  border: 1px solid #d4e6da;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.adzan-control-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-adzan-toggle {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1.4px solid #165e37;
+  background: #ffffff;
+  color: #0e4a2b;
+  font-size: 12.2px;
+  font-weight: 700;
+  padding: 7px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.btn-adzan-toggle svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.btn-adzan-toggle:hover {
+  background: #e7f4ec;
+}
+
+.btn-adzan-toggle.is-on {
+  background: linear-gradient(180deg, #17623a 0%, #0d4a2b 100%);
+  color: #ffffff;
+  border-color: #0d4a2b;
+  box-shadow: 0 4px 12px rgba(13, 74, 43, 0.22);
+}
+
+.adzan-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #4ade80;
+  box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.3);
+  animation: adzanPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes adzanPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.22); opacity: 0.72; }
+}
+
+.btn-adzan-test {
+  border: 1.4px solid #d7b249;
+  background: #fffbeb;
+  color: #784c04;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 7px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: inherit;
+  white-space: nowrap;
+  transition: background-color 0.18s ease, transform 0.18s ease;
+}
+
+.btn-adzan-test:hover {
+  background: #fef3c7;
+  transform: translateY(-1px);
+}
+
+.btn-adzan-test.is-stop {
+  border-color: #dc2626;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.btn-adzan-test[hidden] {
+  display: none !important;
+}
+
+.adzan-hint {
+  margin: 0;
+  font-size: 11.2px;
+  color: #486755;
+  text-align: center;
+  line-height: 1.35;
+}
+
+.adzan-hint.is-playing {
+  color: #0d4a2b;
+  font-weight: 700;
+}
+
+.adzan-overlay[hidden] {
+  display: none !important;
+}
+
+.adzan-overlay {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  width: 360px;
+  max-width: calc(100vw - 24px);
+  background: #ffffff;
+  border-radius: 18px;
+  overflow: hidden;
+  z-index: 320;
+  border: 1.5px solid #d9b44a;
+  box-shadow: 0 22px 52px rgba(7, 36, 20, 0.34);
+}
+
+.adzan-overlay-head {
+  background: linear-gradient(100deg, #0b4124 0%, #165e37 100%);
+  color: #ffffff;
+  padding: 13px 15px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 2px solid #d9b44a;
+}
+
+.adzan-overlay-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.adzan-badge-pill {
+  align-self: flex-start;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  background: #e5c362;
+  color: #0a361e;
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-bottom: 2px;
+}
+
+.adzan-overlay-title strong {
+  font-size: 14.5px;
+  line-height: 1.3;
+}
+
+.adzan-overlay-title span:last-child {
+  font-size: 11.8px;
+  color: rgba(244, 248, 245, 0.85);
+}
+
+.adzan-overlay-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.adzan-audio-stage {
+  padding: 15px 15px 12px;
+  background: linear-gradient(160deg, #f5fbf7 0%, #ffffff 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.adzan-muezzin-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.adzan-crest-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1.5px solid #d4e4da;
+  background: #ffffff;
+  flex-shrink: 0;
+  box-shadow: 0 4px 10px rgba(13, 74, 43, 0.1);
+}
+
+.adzan-crest-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.adzan-muezzin-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.adzan-muezzin-label {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #547562;
+}
+
+.adzan-muezzin-info strong {
+  font-size: 13.4px;
+  color: #0d4427;
+  line-height: 1.25;
+}
+
+.adzan-variant-tag {
+  font-size: 11px;
+  color: #466554;
+}
+
+.adzan-audio-wave {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 26px;
+  padding: 2px 4px;
+  flex-shrink: 0;
+}
+
+.adzan-audio-wave span {
+  width: 3.5px;
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #d9b44a 0%, #146038 100%);
+  animation: adzanEq 0.95s ease-in-out infinite alternate;
+}
+
+.adzan-audio-wave span:nth-child(2) { animation-delay: 0.12s; }
+.adzan-audio-wave span:nth-child(3) { animation-delay: 0.25s; }
+.adzan-audio-wave span:nth-child(4) { animation-delay: 0.08s; }
+.adzan-audio-wave span:nth-child(5) { animation-delay: 0.32s; }
+.adzan-audio-wave span:nth-child(6) { animation-delay: 0.18s; }
+.adzan-audio-wave span:nth-child(7) { animation-delay: 0.28s; }
+
+.adzan-audio-wave.is-paused span {
+  animation-play-state: paused;
+  height: 6px;
+  opacity: 0.45;
+}
+
+@keyframes adzanEq {
+  0% { height: 6px; }
+  100% { height: 24px; }
+}
+
+.adzan-test-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.adzan-test-switch[hidden] {
+  display: none !important;
+}
+
+.adzan-mode-chip {
+  border: 1.3px solid #c9ddd1;
+  background: #ffffff;
+  color: #16482d;
+  font-size: 11.4px;
+  font-weight: 700;
+  padding: 6px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.adzan-mode-chip.active {
+  background: #0d4a2b;
+  border-color: #0d4a2b;
+  color: #ffffff;
+}
+
+.adzan-progress-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.adzan-progress-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: #dce9e1;
+  overflow: hidden;
+}
+
+.adzan-progress-fill {
+  width: 0%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #166534 0%, #d9b44a 100%);
+  transition: width 0.25s linear;
+}
+
+.adzan-progress-times {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-weight: 700;
+  color: #4b6a59;
+  font-variant-numeric: tabular-nums;
+}
+
+.adzan-volume-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.adzan-vol-label {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #214a34;
+}
+
+.adzan-volume-row input[type="range"] {
+  flex: 1;
+  accent-color: #0d4a2b;
+  cursor: pointer;
+}
+
+.adzan-vol-pct {
+  font-size: 11.2px;
+  font-weight: 700;
+  color: #355844;
+  min-width: 34px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.btn-adzan-unlock {
+  width: 100%;
+  border: 1.5px solid #d9b44a;
+  background: #fef3c7;
+  color: #78350f;
+  font-size: 12.6px;
+  font-weight: 800;
+  padding: 9px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.btn-adzan-unlock[hidden] {
+  display: none !important;
+}
+
+.adzan-overlay-foot {
+  padding: 10px 14px 13px;
+  background: #f0f7f2;
+  border-top: 1px solid #d9e7de;
+}
+
+.adzan-foot-btns {
+  display: grid;
+  grid-template-columns: 1fr 1.35fr;
+  gap: 8px;
+}
+
+.btn-adzan-pause {
+  border: 1.4px solid #165e37;
+  background: #ffffff;
+  color: #0d4a2b;
+  font-size: 12.6px;
+  font-weight: 700;
+  padding: 8px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.btn-adzan-pause:hover {
+  background: #e7f4ec;
+}
+
+.btn-adzan-stop {
+  width: 100%;
+  border: none;
+  background: linear-gradient(180deg, #dc2626 0%, #b91c1c 100%);
+  color: #ffffff;
+  font-size: 12.6px;
+  font-weight: 700;
+  padding: 9px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.btn-adzan-stop:hover {
+  background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+}
+
+@media (max-width: 640px) {
+  .adzan-overlay {
+    right: 12px;
+    left: 12px;
+    bottom: 12px;
+    width: auto;
+    max-width: none;
+  }
+}

@@ -457,6 +457,18 @@
                 </li>
               </ul>
 
+              <!-- Status Suara Adzan Otomatis (Aktif Default, Tanpa Tombol Tes) -->
+              <div class="adzan-control-bar" id="adzanControlBar">
+                <div class="adzan-control-row">
+                  <button type="button" class="btn-adzan-toggle is-on" id="adzanToggleBtn" aria-pressed="true">
+                    <span class="adzan-live-dot" aria-hidden="true"></span>
+                    <span>Adzan Otomatis Aktif</span>
+                  </button>
+                  <button type="button" class="btn-adzan-test is-stop" id="adzanStopInlineBtn" hidden>&#9209; Hentikan</button>
+                </div>
+                <p class="adzan-hint" id="adzanHint">Otomatis berkumandang 5 waktu &middot; Syaikh Mishary Rashid Al-Afasy</p>
+              </div>
+
               <!-- Decorative Mosque Skyline Silhouette -->
               <div class="mosque-silhouette" aria-hidden="true">
                 <svg viewBox="0 0 420 74" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
@@ -712,6 +724,7 @@
   <script src="firebase-config.js"></script>
   <script src="cms-store.js"></script>
   <script src="letter-generator.js"></script>
+  <script src="adzan-player.js"></script>
   <script src="admin-ui.js"></script>
   <script src="script.js"></script>
 </body>
