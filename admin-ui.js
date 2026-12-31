@@ -621,7 +621,7 @@
         </div>
         <form class="admin-card-panel admin-form-grid" id="formKhotibOfficers">
           <div class="admin-grid-2">
-            <div class="admin-field"><label>Tahun Jadwal</label><input name="tahun" value="${esc(kh.tahun || '2026')}" required /></div>
+            <div class="admin-field"><label>Tahun Jadwal</label><input name="tahun" value="${esc(kh.tahun || '2027')}" required /></div>
             <div class="admin-field"><label>Catatan / Kontak Ketua Takmir</label><input name="catatan" value="${esc(kh.catatan || '')}" required /></div>
           </div>
           <h3>Daftar 10 Petugas Sholat Jum&rsquo;at</h3>
@@ -1300,7 +1300,7 @@
       const buildKhotibData = () => {
         const fd = new FormData(formKhotibOfficers);
         const next = cms.deepClone(cms.getData());
-        next.khotib.tahun = String(fd.get('tahun') || '2026').trim();
+        next.khotib.tahun = String(fd.get('tahun') || '2027').trim();
         next.khotib.catatan = String(fd.get('catatan') || '').trim();
         next.khotib.petugas = (next.khotib.petugas || []).map((p, idx) => ({
           no: p.no,

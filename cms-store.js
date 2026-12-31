@@ -381,7 +381,7 @@
       { key: 'isya', waktu: "Isya'", jam: '19:09 WIB', imam: 'Ali Imron, M.Pd.I', imamBadal: "Afif Ma'shum, M.Pd", muadzin: 'Andre Putro', status: 'Mendatang' }
     ],
     khotib: {
-      tahun: '2026',
+      tahun: '2027',
       catatan: 'BAGI PETUGAS YANG BERHALANGAN DIMOHON UNTUK MENGINFORMASIKAN KEPADA KETUA TAKMIR DI NO : 628563069703',
       petugas: [
         { no: 1, khotib: 'Fahrurrozi, M.Si', bilal: 'Misbahul Munir', muadzin: 'Abd. Gofur', ket: 'Legi' },
@@ -400,126 +400,127 @@
           nama: 'JANUARI',
           index: 0,
           rows: [
-            { tgl: 2, k: 10, b: 10, m: 5 },
-            { tgl: 9, k: 1, b: 1, m: 1 },
-            { tgl: 16, k: 2, b: 2, m: 2 },
-            { tgl: 23, k: 3, b: 3, m: 3 },
-            { tgl: 30, k: 4, b: 4, m: 4 }
+            { tgl: 1, k: 2, b: 2, m: 2 },
+            { tgl: 8, k: 3, b: 3, m: 3 },
+            { tgl: 15, k: 4, b: 4, m: 4 },
+            { tgl: 22, k: 5, b: 5, m: 5 },
+            { tgl: 29, k: 6, b: 6, m: 1 }
           ]
         },
         {
           nama: 'FEBRUARI',
           index: 1,
           rows: [
-            { tgl: 6, k: 5, b: 5, m: 5 },
-            { tgl: 13, k: 6, b: 6, m: 1 },
-            { tgl: 20, k: 7, b: 7, m: 2 },
-            { tgl: 27, k: 8, b: 8, m: 3 }
+            { tgl: 5, k: 7, b: 7, m: 2 },
+            { tgl: 12, k: 8, b: 8, m: 3 },
+            { tgl: 19, k: 9, b: 9, m: 4 },
+            { tgl: 26, k: 10, b: 10, m: 5 }
           ]
         },
         {
           nama: 'MARET',
           index: 2,
           rows: [
-            { tgl: 6, k: 9, b: 9, m: 4 },
-            { tgl: 13, k: 10, b: 10, m: 5 },
-            { tgl: 20, k: 1, b: 1, m: 1 },
-            { tgl: 21, special: 'IDUL FITRI' },
-            { tgl: 27, k: 2, b: 2, m: 2 }
+            { tgl: 5, k: 1, b: 1, m: 1 },
+            { tgl: 10, special: 'IDUL FITRI' },
+            { tgl: 12, k: 2, b: 2, m: 2 },
+            { tgl: 19, k: 3, b: 3, m: 3 },
+            { tgl: 26, k: 4, b: 4, m: 4 }
           ]
         },
         {
           nama: 'APRIL',
           index: 3,
           rows: [
-            { tgl: 3, k: 3, b: 3, m: 3 },
-            { tgl: 10, k: 4, b: 4, m: 4 },
-            { tgl: 17, k: 5, b: 5, m: 5 },
-            { tgl: 24, k: 6, b: 6, m: 1 }
+            { tgl: 2, k: 5, b: 5, m: 5 },
+            { tgl: 9, k: 6, b: 6, m: 1 },
+            { tgl: 16, k: 7, b: 7, m: 2 },
+            { tgl: 23, k: 8, b: 8, m: 3 },
+            { tgl: 30, k: 9, b: 9, m: 4 }
           ]
         },
         {
           nama: 'MEI',
           index: 4,
           rows: [
-            { tgl: 1, k: 7, b: 7, m: 2 },
-            { tgl: 8, k: 8, b: 8, m: 3 },
-            { tgl: 15, k: 9, b: 9, m: 4 },
-            { tgl: 22, k: 10, b: 10, m: 5 },
-            { tgl: 27, special: 'IDUL ADHA' },
-            { tgl: 29, k: 1, b: 1, m: 1 }
+            { tgl: 7, k: 10, b: 10, m: 5 },
+            { tgl: 14, k: 1, b: 1, m: 1 },
+            { tgl: 17, special: 'IDUL ADHA' },
+            { tgl: 21, k: 2, b: 2, m: 2 },
+            { tgl: 28, k: 3, b: 3, m: 3 }
           ]
         },
         {
           nama: 'JUNI',
           index: 5,
           rows: [
-            { tgl: 5, k: 2, b: 2, m: 2 },
-            { tgl: 12, k: 3, b: 3, m: 3 },
-            { tgl: 19, k: 4, b: 4, m: 4 },
-            { tgl: 26, k: 5, b: 5, m: 5 }
+            { tgl: 4, k: 4, b: 4, m: 4 },
+            { tgl: 11, k: 5, b: 5, m: 5 },
+            { tgl: 18, k: 6, b: 6, m: 1 },
+            { tgl: 25, k: 7, b: 7, m: 2 }
           ]
         },
         {
           nama: 'JULI',
           index: 6,
           rows: [
-            { tgl: 3, k: 6, b: 6, m: 1 },
-            { tgl: 10, k: 7, b: 7, m: 2 },
-            { tgl: 17, k: 8, b: 8, m: 3 },
-            { tgl: 24, k: 9, b: 9, m: 4 },
-            { tgl: 31, k: 10, b: 10, m: 5 }
+            { tgl: 2, k: 8, b: 8, m: 3 },
+            { tgl: 9, k: 9, b: 9, m: 4 },
+            { tgl: 16, k: 10, b: 10, m: 5 },
+            { tgl: 23, k: 1, b: 1, m: 1 },
+            { tgl: 30, k: 2, b: 2, m: 2 }
           ]
         },
         {
           nama: 'AGUSTUS',
           index: 7,
           rows: [
-            { tgl: 7, k: 1, b: 1, m: 1 },
-            { tgl: 14, k: 2, b: 2, m: 2 },
-            { tgl: 21, k: 3, b: 3, m: 3 },
-            { tgl: 28, k: 4, b: 4, m: 4 }
+            { tgl: 6, k: 3, b: 3, m: 3 },
+            { tgl: 13, k: 4, b: 4, m: 4 },
+            { tgl: 20, k: 5, b: 5, m: 5 },
+            { tgl: 27, k: 6, b: 6, m: 1 }
           ]
         },
         {
           nama: 'SEPTEMBER',
           index: 8,
           rows: [
-            { tgl: 4, k: 5, b: 5, m: 5 },
-            { tgl: 11, k: 6, b: 6, m: 1 },
-            { tgl: 18, k: 7, b: 7, m: 2 },
-            { tgl: 25, k: 8, b: 8, m: 3 }
+            { tgl: 3, k: 7, b: 7, m: 2 },
+            { tgl: 10, k: 8, b: 8, m: 3 },
+            { tgl: 17, k: 9, b: 9, m: 4 },
+            { tgl: 24, k: 10, b: 10, m: 5 }
           ]
         },
         {
           nama: 'OKTOBER',
           index: 9,
           rows: [
-            { tgl: 2, k: 9, b: 9, m: 4 },
-            { tgl: 9, k: 10, b: 10, m: 5 },
-            { tgl: 16, k: 1, b: 1, m: 1 },
-            { tgl: 23, k: 2, b: 2, m: 2 },
-            { tgl: 30, k: 3, b: 3, m: 3 }
+            { tgl: 1, k: 1, b: 1, m: 1 },
+            { tgl: 8, k: 2, b: 2, m: 2 },
+            { tgl: 15, k: 3, b: 3, m: 3 },
+            { tgl: 22, k: 4, b: 4, m: 4 },
+            { tgl: 29, k: 5, b: 5, m: 5 }
           ]
         },
         {
           nama: 'NOVEMBER',
           index: 10,
           rows: [
-            { tgl: 6, k: 4, b: 4, m: 4 },
-            { tgl: 13, k: 5, b: 5, m: 5 },
-            { tgl: 20, k: 6, b: 6, m: 1 },
-            { tgl: 27, k: 7, b: 7, m: 2 }
+            { tgl: 5, k: 6, b: 6, m: 1 },
+            { tgl: 12, k: 7, b: 7, m: 2 },
+            { tgl: 19, k: 8, b: 8, m: 3 },
+            { tgl: 26, k: 9, b: 9, m: 4 }
           ]
         },
         {
           nama: 'DESEMBER',
           index: 11,
           rows: [
-            { tgl: 4, k: 8, b: 8, m: 3 },
-            { tgl: 11, k: 9, b: 9, m: 4 },
-            { tgl: 18, k: 10, b: 10, m: 5 },
-            { tgl: 25, k: 1, b: 1, m: 1 }
+            { tgl: 3, k: 10, b: 10, m: 5 },
+            { tgl: 10, k: 1, b: 1, m: 1 },
+            { tgl: 17, k: 2, b: 2, m: 2 },
+            { tgl: 24, k: 3, b: 3, m: 3 },
+            { tgl: 31, k: 4, b: 4, m: 4 }
           ]
         }
       ]
@@ -552,12 +553,21 @@
           const hasBadal = partial[k].some((row) => row && typeof row.imamBadal === 'string' && row.imamBadal.trim() !== '');
           base[k] = hasBadal ? partial[k] : base[k];
         } else if (k === 'khotib') {
-          // Auto-upgrade legacy array khotib format to the full 12-month official structure
+          // Auto-upgrade legacy array khotib format & 2026 calendar dates to the verified 2027 12-month calendar
           if (partial[k] && !Array.isArray(partial[k]) && Array.isArray(partial[k].petugas) && Array.isArray(partial[k].bulan)) {
-            base[k] = Object.assign({}, base[k], partial[k]);
-            if (typeof base[k].catatan === 'string' && /0815-?5954-?5412/.test(base[k].catatan)) {
-              base[k].catatan = base[k].catatan.replace(/0815-?5954-?5412/g, '628563069703');
+            const default2027Bulan = base[k].bulan;
+            const merged = Object.assign({}, base[k], partial[k]);
+            const janFirstTgl = merged.bulan && merged.bulan[0] && merged.bulan[0].rows && merged.bulan[0].rows[0]
+              ? Number(merged.bulan[0].rows[0].tgl)
+              : 0;
+            if (Number(merged.tahun) < 2027 || janFirstTgl === 2) {
+              merged.tahun = '2027';
+              merged.bulan = default2027Bulan;
             }
+            if (typeof merged.catatan === 'string' && /0815-?5954-?5412/.test(merged.catatan)) {
+              merged.catatan = merged.catatan.replace(/0815-?5954-?5412/g, '628563069703');
+            }
+            base[k] = merged;
           }
         } else if (k === 'kegiatan' && Array.isArray(partial[k])) {
           // Ensure official Pengajian Rutin Selapanan flyers appear even when older Firestore data exists

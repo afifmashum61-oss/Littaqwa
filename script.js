@@ -36,7 +36,7 @@ const PAGE_META = {
   },
   khotib: {
     title: 'Imam, Khatib, Bilal & Muadzin Sholat Jum’at',
-    subtitle: 'Daftar petugas dan jadwal resmi Sholat Jum’at Masjid Littaqwa Plandi - Jombang Tahun 2026 (Januari – Desember).',
+    subtitle: 'Daftar petugas dan jadwal resmi Sholat Jum’at Masjid Littaqwa Plandi - Jombang Tahun 2027 (Januari – Desember).',
     parent: 'Informasi',
     navGroup: 'informasi'
   },
@@ -565,6 +565,16 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  // Exact Javanese Pasaran (Weton) calculator anchored at 17 August 1945 = Jum'at Legi
+  const PASARAN_JAWA = ['Legi', 'Pahing', 'Pon', 'Wage', 'Kliwon'];
+  function getJavanesePasaran(dateObj) {
+    const anchorUtc = Date.UTC(1945, 7, 17); // 17 Aug 1945 = Legi
+    const targetUtc = Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+    const diffDays = Math.round((targetUtc - anchorUtc) / 86400000);
+    const idx = ((diffDays % 5) + 5) % 5;
+    return PASARAN_JAWA[idx];
+  }
+
   function resolveFridayDutyForDate(dateObj, kh) {
     const petugas = (kh && kh.petugas) || [];
     const bulanList = (kh && kh.bulan) || [];
@@ -576,7 +586,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const year = dateObj.getFullYear();
     const monthIdx = dateObj.getMonth();
     const dayNum = dateObj.getDate();
-    const schedYear = Number((kh && kh.tahun) || 2026);
+    const schedYear = Number((kh && kh.tahun) || 2027);
 
     let kCode = 1;
     let bCode = 1;
@@ -628,7 +638,7 @@ document.addEventListener('DOMContentLoaded', () => {
       khotib: pk.khotib || '-',
       bilal: pb.bilal || '-',
       muadzin: pm.muadzin || '-',
-      pasaran: pk.ket || '',
+      pasaran: getJavanesePasaran(dateObj),
       fromScheduleTable
     };
   }
@@ -1425,7 +1435,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const now = new Date();
     const curMonthIdx = now.getMonth();
-    const schedYear = Number(kh.tahun || 2026);
+    const schedYear = Number(kh.tahun || 2027);
     const { nearest, following } = getUpcomingFridays(kh);
 
     const buildSpotlightCard = (entry, isFollowing) => `
@@ -1501,19 +1511,21 @@ document.addEventListener('DOMContentLoaded', () => {
               return `
                 <tr class="jm-special-row">
                   <td class="jm-tgl is-red">${escHtml(r.tgl)}</td>
-                  <td colspan="3" class="jm-special-label">${escHtml(r.special)}</td>
+                  <td colspan="4" class="jm-special-label">${escHtml(r.special)}</td>
                 </tr>
               `;
             }
             const pk = byNo[r.k] || {};
             const pb = byNo[r.b] || {};
             const pm = byNo[r.m] || {};
+            const weton = getJavanesePasaran(new Date(schedYear, b.index, Number(r.tgl)));
             const matchType = isMatchingUpcomingRow(b.index, r.tgl);
             const rowClass = matchType === 'nearest' ? ' class="jm-row-nearest"' : matchType === 'following' ? ' class="jm-row-following"' : '';
-            const tip = `Khotib: ${pk.khotib || '-'} | Bilal: ${pb.bilal || '-'} | Muadzin: ${pm.muadzin || '-'}`;
+            const tip = `Jum’at ${weton} | Khotib: ${pk.khotib || '-'} | Bilal: ${pb.bilal || '-'} | Muadzin: ${pm.muadzin || '-'}`;
             return `
               <tr${rowClass} title="${escHtml(tip)}">
                 <td class="jm-tgl">${escHtml(r.tgl)}</td>
+                <td class="jm-weton">${escHtml(weton)}</td>
                 <td class="jm-k">${escHtml(r.k)}</td>
                 <td class="jm-b">${escHtml(r.b)}</td>
                 <td class="jm-m">${escHtml(r.m)}</td>
@@ -1531,6 +1543,7 @@ document.addEventListener('DOMContentLoaded', () => {
               <thead>
                 <tr>
                   <th>TGL</th>
+                  <th>WETON</th>
                   <th class="jm-th-k">KHT</th>
                   <th class="jm-th-b">BLL</th>
                   <th class="jm-th-m">MDZ</th>
@@ -1546,7 +1559,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const monthFilterOpts = [
       '<option value="all">Semua Bulan (Januari – Desember)</option>',
       ...bulanList.map(
-        (b) => `<option value="${b.index}"${b.index === curMonthIdx ? ' selected' : ''}>${escHtml(b.nama)} ${escHtml(kh.tahun || '2026')}</option>`
+        (b) => `<option value="${b.index}"${b.index === curMonthIdx ? ' selected' : ''}>${escHtml(b.nama)} ${escHtml(kh.tahun || '2027')}</option>`
       )
     ].join('');
 
@@ -1564,6 +1577,7 @@ document.addEventListener('DOMContentLoaded', () => {
           const pk = byNo[r.k] || {};
           const pb = byNo[r.b] || {};
           const pm = byNo[r.m] || {};
+          const weton = getJavanesePasaran(new Date(schedYear, b.index, Number(r.tgl)));
           const matchType = isMatchingUpcomingRow(b.index, r.tgl);
           const tagHtml =
             matchType === 'nearest'
@@ -1577,7 +1591,7 @@ document.addEventListener('DOMContentLoaded', () => {
               <td class="col-bold">${escHtml(pk.khotib || '-')} <span class="code-mini">(${r.k})</span></td>
               <td>${escHtml(pb.bilal || '-')} <span class="code-mini">(${r.b})</span></td>
               <td>${escHtml(pm.muadzin || '-')} <span class="code-mini">(${r.m})</span></td>
-              <td class="col-center"><span class="soft-pill">${escHtml(pk.ket || '-')}</span></td>
+              <td class="col-center"><span class="soft-pill">${escHtml(weton)}</span></td>
             </tr>
           `;
         })
@@ -1616,8 +1630,8 @@ document.addEventListener('DOMContentLoaded', () => {
       <div class="page-panel khotib-panel">
         <div class="panel-header-row">
           <div>
-            <h3>Jadwal Sholat Jum&rsquo;at Tahun ${escHtml(kh.tahun || '2026')} (Januari &ndash; Desember)</h3>
-            <p class="panel-sub">KHT = Khotib/Imam &middot; BLL = Bilal &middot; MDZ = Muadzin (arahkan kursor pada baris untuk lihat nama, atau pilih mode <strong>Daftar Nama</strong>).</p>
+            <h3>Jadwal Sholat Jum&rsquo;at Tahun ${escHtml(kh.tahun || '2027')} (Januari &ndash; Desember)</h3>
+            <p class="panel-sub">WETON = Pasaran Jawa &middot; KHT = Khotib/Imam &middot; BLL = Bilal &middot; MDZ = Muadzin (arahkan kursor pada baris untuk lihat nama, atau pilih mode <strong>Daftar Nama</strong>).</p>
           </div>
           <div class="khotib-view-switch" role="tablist" aria-label="Mode tampilan jadwal Jumat">
             <button type="button" class="khotib-switch-btn active" data-khotib-view="calendar" aria-selected="true">Kalender 12 Bulan</button>
