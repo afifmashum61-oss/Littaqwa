@@ -5546,54 +5546,285 @@ a {
    JADWAL IMAM, KHATIB, BILAL & MUADZIN SHOLAT JUM'AT (12-MONTH SCHEDULE)
    ========================================================================== */
 
-.khotib-spotlight {
-  background: linear-gradient(110deg, #093d22 0%, #145b35 60%, #0d4a2b 100%);
-  color: #ffffff;
-  border-radius: 18px;
-  padding: 20px 24px;
-  margin-bottom: 22px;
-  border: 1.5px solid rgba(225, 191, 92, 0.55);
-  box-shadow: 0 12px 28px rgba(9, 48, 26, 0.16);
+/* Home Beranda: Compact Friday Duty Reminder Card */
+.card-jumat-reminder {
+  margin-top: 22px;
+}
+
+.jumat-reminder-body {
+  padding: 16px 18px 18px;
+}
+
+.jumat-rem-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.jumat-rem-slot {
+  border-radius: 14px;
+  padding: 15px 16px;
+  border: 1.5px solid #d2e4d8;
+  background: linear-gradient(155deg, #f5fbf7 0%, #ffffff 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.jumat-rem-slot:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(13, 74, 43, 0.08);
+}
+
+.jumat-rem-slot.is-nearest {
+  border-color: #1a6b41;
+  background: linear-gradient(155deg, #edf8f1 0%, #ffffff 100%);
+}
+
+.jumat-rem-slot.is-following {
+  border-color: #dfc06c;
+  background: linear-gradient(155deg, #fffdf4 0%, #ffffff 100%);
+}
+
+.jumat-rem-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 18px;
+  gap: 8px;
   flex-wrap: wrap;
+}
+
+.jumat-rem-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.jumat-rem-tag {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #0d4a2b;
+  color: #ffffff;
+}
+
+.jumat-rem-slot.is-following .jumat-rem-tag {
+  background: #b98916;
+  color: #ffffff;
+}
+
+.jumat-rem-count {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #7c4a03;
+  border: 1px solid #ead18b;
+}
+
+.jumat-rem-date {
+  font-size: 12.6px;
+  font-weight: 700;
+  color: #1a4730;
+}
+
+.jumat-rem-officers {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr 1fr;
+  gap: 10px;
+}
+
+.jumat-rem-person {
+  background: #ffffff;
+  border: 1px solid #dce8e0;
+  border-radius: 10px;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.jumat-rem-person.is-khotib {
+  border-color: #b7d7c3;
+  background: #f3faf5;
+}
+
+.jumat-rem-person span {
+  font-size: 10.6px;
+  font-weight: 700;
+  color: #547361;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.jumat-rem-person strong {
+  font-size: 13.5px;
+  color: #0e3d24;
+  line-height: 1.3;
+}
+
+.jumat-rem-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-wa-remind {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #15803d;
+  color: #ffffff;
+  font-size: 12.4px;
+  font-weight: 700;
+  padding: 7px 13px;
+  border-radius: 999px;
+  text-decoration: none;
+  transition: background-color 0.18s ease, transform 0.18s ease;
+}
+
+.btn-wa-remind svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.btn-wa-remind:hover {
+  background: #166534;
+  transform: translateY(-1px);
+}
+
+.btn-copy-remind {
+  border: 1.3px solid #c5d9cc;
+  background: #ffffff;
+  color: #16482d;
+  font-size: 12.3px;
+  font-weight: 700;
+  padding: 6.5px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.btn-copy-remind:hover {
+  background: #edf6f0;
+  border-color: #17623a;
+}
+
+.btn-copy-remind.is-copied {
+  background: #dcfce7;
+  border-color: #16a34a;
+  color: #14532d;
+}
+
+/* Subpage #khotib: Dual Upcoming Friday Spotlight */
+.khotib-dual-spotlight {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+.khotib-spotlight {
+  background: linear-gradient(125deg, #093d22 0%, #145b35 60%, #0d4a2b 100%);
+  color: #ffffff;
+  border-radius: 18px;
+  padding: 20px 22px;
+  border: 1.5px solid rgba(225, 191, 92, 0.58);
+  box-shadow: 0 12px 28px rgba(9, 48, 26, 0.16);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.khotib-spotlight.is-following-card {
+  background: linear-gradient(130deg, #12482c 0%, #1d5c3a 58%, #28562b 100%);
+  border-color: #e5c362;
+}
+
+.khotib-spotlight-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.khotib-spotlight-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.org-pill-outline-gold {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(233, 199, 98, 0.18);
+  border: 1px solid #e7c565;
+  color: #f8e4a0;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.khotib-prep-tag {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.khotib-spot-date {
+  font-size: 12.6px;
+  font-weight: 700;
+  color: #f3dc93;
 }
 
 .khotib-spotlight-left h3 {
   font-family: var(--font-serif);
-  font-size: 26px;
+  font-size: 24px;
   font-weight: 800;
   color: #ffffff;
-  margin: 8px 0 3px;
+  margin: 2px 0 3px;
 }
 
 .khotib-spotlight-left p {
-  font-size: 13.8px;
+  font-size: 13.5px;
   color: rgba(244, 248, 245, 0.9);
 }
 
 .khotib-spotlight-meta {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
 }
 
 .khotib-spot-chip {
   background: rgba(255, 255, 255, 0.12);
   border: 1px solid rgba(255, 255, 255, 0.24);
   border-radius: 12px;
-  padding: 10px 15px;
+  padding: 10px 13px;
   display: flex;
   flex-direction: column;
   gap: 2px;
-  min-width: 150px;
 }
 
 .khotib-spot-chip span {
-  font-size: 11px;
+  font-size: 10.8px;
   font-weight: 700;
   color: #f3dc93;
   text-transform: uppercase;
@@ -5601,7 +5832,99 @@ a {
 }
 
 .khotib-spot-chip strong {
-  font-size: 14.5px;
+  font-size: 14px;
+  color: #ffffff;
+}
+
+.khotib-spotlight-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 2px;
+}
+
+.btn-spot-wa {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #22c55e;
+  color: #062c16;
+  font-size: 12.6px;
+  font-weight: 800;
+  padding: 8px 14px;
+  border-radius: 999px;
+  text-decoration: none;
+  transition: background-color 0.18s ease, transform 0.18s ease;
+}
+
+.btn-spot-wa svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.btn-spot-wa:hover {
+  background: #4ade80;
+  transform: translateY(-1px);
+}
+
+.btn-spot-copy {
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  font-size: 12.4px;
+  font-weight: 700;
+  padding: 7.5px 13px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background-color 0.18s ease;
+}
+
+.btn-spot-copy:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.btn-spot-copy.is-copied {
+  background: #f3dc93;
+  color: #0b3920;
+  border-color: #f3dc93;
+}
+
+.jm-row-nearest td {
+  box-shadow: inset 0 0 0 999px rgba(22, 163, 74, 0.14);
+}
+
+.jm-row-following td {
+  box-shadow: inset 0 0 0 999px rgba(217, 179, 74, 0.2);
+}
+
+.jm-full-nearest td {
+  background: rgba(220, 252, 231, 0.55);
+}
+
+.jm-full-following td {
+  background: rgba(254, 249, 195, 0.55);
+}
+
+.jm-inline-tag {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  vertical-align: middle;
+}
+
+.jm-inline-tag.is-nearest {
+  background: #0d4a2b;
+  color: #ffffff;
+}
+
+.jm-inline-tag.is-following {
+  background: #c7931c;
   color: #ffffff;
 }
 
@@ -5824,10 +6147,23 @@ a {
   .jm-calendar-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .jumat-rem-grid,
+  .khotib-dual-spotlight {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 640px) {
   .jm-calendar-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .jumat-reminder-body {
+    padding: 12px;
+  }
+
+  .jumat-rem-officers {
     grid-template-columns: 1fr;
   }
 
@@ -5836,12 +6172,11 @@ a {
   }
 
   .khotib-spotlight-left h3 {
-    font-size: 22px;
+    font-size: 21px;
   }
 
-  .khotib-spot-chip {
-    flex: 1;
-    min-width: 130px;
+  .khotib-spotlight-meta {
+    grid-template-columns: 1fr;
   }
 }
 

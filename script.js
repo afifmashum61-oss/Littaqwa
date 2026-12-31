@@ -507,6 +507,252 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     renderPrayerSchedule();
+    renderHomeJumatReminder();
+  }
+
+  // --- Shared Upcoming Fridays Resolver & Reminder Helper ---
+  const BULAN_INDO_TITLE = [
+    'Januari',
+    'Februari',
+    'Maret',
+    'April',
+    'Mei',
+    'Juni',
+    'Juli',
+    'Agustus',
+    'September',
+    'Oktober',
+    'November',
+    'Desember'
+  ];
+
+  function copyTextToClipboard(text, btnEl) {
+    const showCopied = () => {
+      if (!btnEl) return;
+      const orig = btnEl.dataset.origText || btnEl.textContent;
+      btnEl.dataset.origText = orig;
+      btnEl.textContent = '✓ Tersalin';
+      btnEl.classList.add('is-copied');
+      window.setTimeout(() => {
+        btnEl.textContent = orig;
+        btnEl.classList.remove('is-copied');
+      }, 2200);
+    };
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(text).then(showCopied).catch(() => fallbackCopy(text, showCopied));
+    } else {
+      fallbackCopy(text, showCopied);
+    }
+  }
+
+  function fallbackCopy(text, onDone) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      if (onDone) onDone();
+    } catch (_) {
+      // Ignore if clipboard unavailable
+    }
+  }
+
+  function resolveFridayDutyForDate(dateObj, kh) {
+    const petugas = (kh && kh.petugas) || [];
+    const bulanList = (kh && kh.bulan) || [];
+    const byNo = {};
+    petugas.forEach((p) => {
+      byNo[Number(p.no)] = p;
+    });
+
+    const year = dateObj.getFullYear();
+    const monthIdx = dateObj.getMonth();
+    const dayNum = dateObj.getDate();
+    const schedYear = Number((kh && kh.tahun) || 2026);
+
+    let kCode = 1;
+    let bCode = 1;
+    let mCode = 1;
+    let fromScheduleTable = false;
+
+    if (year === schedYear) {
+      const monthData = bulanList.find((b) => Number(b.index) === monthIdx);
+      if (monthData && Array.isArray(monthData.rows)) {
+        const match = monthData.rows.find((r) => !r.special && Number(r.tgl) === dayNum);
+        if (match) {
+          kCode = Number(match.k);
+          bCode = Number(match.b);
+          mCode = Number(match.m);
+          fromScheduleTable = true;
+        }
+      }
+    }
+
+    if (!fromScheduleTable) {
+      // Continue official rotation seamlessly from anchor 2 Jan 2026 (k=10, b=10, m=5)
+      const anchorUtc = Date.UTC(2026, 0, 2);
+      const targetUtc = Date.UTC(year, monthIdx, dayNum);
+      const diffWeeks = Math.round((targetUtc - anchorUtc) / (7 * 86400000));
+      const totalK = Math.max(1, petugas.length || 10);
+      const muadzinList = petugas.filter((p) => p.muadzin && String(p.muadzin).trim());
+      const totalM = Math.max(1, muadzinList.length || 5);
+
+      const mod = (n, m) => ((n % m) + m) % m;
+      kCode = mod(9 + diffWeeks, totalK) + 1;
+      bCode = mod(9 + diffWeeks, totalK) + 1;
+      mCode = mod(4 + diffWeeks, totalM) + 1;
+    }
+
+    const pk = byNo[kCode] || {};
+    const pb = byNo[bCode] || {};
+    const pm = byNo[mCode] || {};
+
+    return {
+      date: dateObj,
+      year,
+      monthIdx,
+      dayNum,
+      dateLabel: `Jum’at, ${dayNum} ${BULAN_INDO_TITLE[monthIdx]} ${year}`,
+      shortDateLabel: `${dayNum} ${BULAN_INDO_TITLE[monthIdx]} ${year}`,
+      kCode,
+      bCode,
+      mCode,
+      khotib: pk.khotib || '-',
+      bilal: pb.bilal || '-',
+      muadzin: pm.muadzin || '-',
+      pasaran: pk.ket || '',
+      fromScheduleTable
+    };
+  }
+
+  function getUpcomingFridays(kh) {
+    const now = new Date();
+    const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const dow = todayMidnight.getDay(); // 0=Min ... 5=Jum'at ... 6=Sab
+    let daysUntilNextFri = (5 - dow + 7) % 7;
+
+    // If today is Friday and already past 13:30 WIB (Sholat Jum'at selesai), advance to next Friday
+    if (daysUntilNextFri === 0 && (now.getHours() > 13 || (now.getHours() === 13 && now.getMinutes() >= 30))) {
+      daysUntilNextFri = 7;
+    }
+
+    const fri1Date = new Date(todayMidnight.getFullYear(), todayMidnight.getMonth(), todayMidnight.getDate() + daysUntilNextFri);
+    const fri2Date = new Date(fri1Date.getFullYear(), fri1Date.getMonth(), fri1Date.getDate() + 7);
+
+    const makeCountdown = (days) => {
+      if (days === 0) return 'Hari Ini';
+      if (days === 1) return 'Besok';
+      return `${days} Hari Lagi`;
+    };
+
+    const nearest = Object.assign(resolveFridayDutyForDate(fri1Date, kh), {
+      kind: 'nearest',
+      heading: daysUntilNextFri === 0 ? 'Jum’at Hari Ini' : 'Jum’at Terdekat',
+      countdown: makeCountdown(daysUntilNextFri),
+      diffDays: daysUntilNextFri
+    });
+
+    const following = Object.assign(resolveFridayDutyForDate(fri2Date, kh), {
+      kind: 'following',
+      heading: 'Jum’at Depannya',
+      countdown: makeCountdown(daysUntilNextFri + 7),
+      diffDays: daysUntilNextFri + 7
+    });
+
+    return { nearest, following };
+  }
+
+  function buildFridayReminderMessage(entry, kh) {
+    const headerNote =
+      entry.kind === 'following'
+        ? 'Pengingat persiapan jadwal petugas Sholat Jum’at pekan depan Masjid Littaqwa Plandi - Jombang:'
+        : 'Mengingatkan jadwal petugas Sholat Jum’at Masjid Littaqwa Plandi - Jombang:';
+    const pasaranTxt = entry.pasaran ? ` (${entry.pasaran})` : '';
+    const catatan = (kh && kh.catatan) || 'Bagi petugas yang berhalangan dimohon menginformasikan kepada Ketua Takmir di No: 0815-5954-5412.';
+
+    return [
+      'Assalamu’alaikum Warahmatullahi Wabarakatuh.',
+      '',
+      headerNote,
+      `• Hari/Tanggal : ${entry.dateLabel}${pasaranTxt}`,
+      `• Khotib / Imam : ${entry.khotib}`,
+      `• Bilal : ${entry.bilal}`,
+      `• Muadzin : ${entry.muadzin}`,
+      '',
+      `Mohon berkenan mempersiapkan diri. ${catatan}`,
+      'Jazakumullahu khairan katsiran.',
+      'Wassalamu’alaikum Warahmatullahi Wabarakatuh.'
+    ].join('\n');
+  }
+
+  function buildFridayWaHref(entry, kh) {
+    return `https://wa.me/?text=${encodeURIComponent(buildFridayReminderMessage(entry, kh))}`;
+  }
+
+  function bindReminderCopyButtons(rootEl, kh) {
+    if (!rootEl) return;
+    const { nearest, following } = getUpcomingFridays(kh);
+    const map = { nearest, following };
+    rootEl.querySelectorAll('[data-copy-friday]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const entry = map[btn.dataset.copyFriday];
+        if (!entry) return;
+        copyTextToClipboard(buildFridayReminderMessage(entry, kh), btn);
+      });
+    });
+  }
+
+  function renderHomeJumatReminder() {
+    const container = document.getElementById('homeJumatBody');
+    if (!container) return;
+    const kh = cms.getData().khotib;
+    const { nearest, following } = getUpcomingFridays(kh);
+
+    const renderSlot = (entry, isNext) => `
+      <div class="jumat-rem-slot${isNext ? ' is-following' : ' is-nearest'}">
+        <div class="jumat-rem-top">
+          <div class="jumat-rem-badges">
+            <span class="jumat-rem-tag">${escHtml(entry.heading)}</span>
+            <span class="jumat-rem-count">${escHtml(entry.countdown)}</span>
+          </div>
+          <span class="jumat-rem-date">${escHtml(entry.dateLabel)}${entry.pasaran ? ` &middot; ${escHtml(entry.pasaran)}` : ''}</span>
+        </div>
+        <div class="jumat-rem-officers">
+          <div class="jumat-rem-person is-khotib">
+            <span>Khotib / Imam</span>
+            <strong>${escHtml(entry.khotib)}</strong>
+          </div>
+          <div class="jumat-rem-person">
+            <span>Bilal</span>
+            <strong>${escHtml(entry.bilal)}</strong>
+          </div>
+          <div class="jumat-rem-person">
+            <span>Muadzin</span>
+            <strong>${escHtml(entry.muadzin)}</strong>
+          </div>
+        </div>
+        <div class="jumat-rem-actions">
+          <a href="${buildFridayWaHref(entry, kh)}" target="_blank" rel="noopener" class="btn-wa-remind">
+            <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 2a8 8 0 0 0-6.8 12.2L2 18l3.9-1.1A8 8 0 1 0 10 2Zm4.4 11.2c-.2.5-1.1 1-1.5 1.1-.4.1-.9.1-1.5-.1-.4-.1-.9-.3-1.5-.6-2.6-1.1-4.3-3.8-4.4-4-.1-.2-1-1.4-1-2.6 0-1.2.6-1.8.9-2 .2-.2.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .6l-.4.5c-.2.2-.3.3-.1.6.2.4.9 1.5 2 2.4 1.3 1.1 2.4 1.5 2.7 1.6.3.1.5.1.7-.1l.8-.9c.2-.2.4-.2.6-.1l1.8.9c.2.1.4.2.5.3.1.2.1.7-.1 1.2Z"/></svg>
+            <span>Ingatkan via WA</span>
+          </a>
+          <button type="button" class="btn-copy-remind" data-copy-friday="${entry.kind}">Salin Pengingat</button>
+        </div>
+      </div>
+    `;
+
+    container.innerHTML = `
+      <div class="jumat-rem-grid">
+        ${renderSlot(nearest, false)}
+        ${renderSlot(following, true)}
+      </div>
+    `;
+
+    bindReminderCopyButtons(container, kh);
   }
 
   // --- Helper Renderers for Org Chart ---
@@ -1061,55 +1307,60 @@ document.addEventListener('DOMContentLoaded', () => {
       byNo[Number(p.no)] = p;
     });
 
-    // Determine nearest upcoming (or latest in month) Friday for live highlight card
     const now = new Date();
     const curMonthIdx = now.getMonth();
-    const curDay = now.getDate();
-    let highlightEntry = null;
-    for (let m = curMonthIdx; m < bulanList.length && !highlightEntry; m += 1) {
-      const b = bulanList[m];
-      for (const r of b.rows) {
-        if (r.special) continue;
-        if (m > curMonthIdx || r.tgl >= curDay) {
-          highlightEntry = { bulan: b.nama, row: r };
-          break;
-        }
-      }
-    }
-    if (!highlightEntry && bulanList.length) {
-      const lastB = bulanList[curMonthIdx] || bulanList[bulanList.length - 1];
-      const validRows = lastB.rows.filter((r) => !r.special);
-      if (validRows.length) {
-        highlightEntry = { bulan: lastB.nama, row: validRows[validRows.length - 1] };
-      }
-    }
+    const schedYear = Number(kh.tahun || 2026);
+    const { nearest, following } = getUpcomingFridays(kh);
 
-    let highlightHtml = '';
-    if (highlightEntry) {
-      const r = highlightEntry.row;
-      const pk = byNo[r.k] || {};
-      const pb = byNo[r.b] || {};
-      const pm = byNo[r.m] || {};
-      highlightHtml = `
-        <div class="khotib-spotlight">
-          <div class="khotib-spotlight-left">
-            <span class="org-pill-gold">Jadwal Jum&rsquo;at Terdekat &middot; ${escHtml(r.tgl)} ${escHtml(highlightEntry.bulan)} ${escHtml(kh.tahun || '2026')}</span>
-            <h3>${escHtml(pk.khotib || '-')}</h3>
-            <p>Khotib / Imam Sholat Jum&rsquo;at${pk.ket ? ` &middot; Pasaran <strong>${escHtml(pk.ket)}</strong>` : ''}</p>
+    const buildSpotlightCard = (entry, isFollowing) => `
+      <div class="khotib-spotlight${isFollowing ? ' is-following-card' : ''}">
+        <div class="khotib-spotlight-top">
+          <div class="khotib-spotlight-badges">
+            <span class="${isFollowing ? 'org-pill-outline-gold' : 'org-pill-gold'}">${escHtml(entry.heading)} &middot; ${escHtml(entry.countdown)}</span>
+            ${isFollowing ? '<span class="khotib-prep-tag">Persiapan Petugas</span>' : ''}
           </div>
-          <div class="khotib-spotlight-meta">
-            <div class="khotib-spot-chip">
-              <span>Bilal (No. ${r.b})</span>
-              <strong>${escHtml(pb.bilal || '-')}</strong>
-            </div>
-            <div class="khotib-spot-chip">
-              <span>Muadzin (No. ${r.m})</span>
-              <strong>${escHtml(pm.muadzin || '-')}</strong>
-            </div>
+          <span class="khotib-spot-date">${escHtml(entry.dateLabel)}</span>
+        </div>
+        <div class="khotib-spotlight-left">
+          <h3>${escHtml(entry.khotib)}</h3>
+          <p>Khotib / Imam Sholat Jum&rsquo;at (No. ${entry.kCode})${entry.pasaran ? ` &middot; Pasaran <strong>${escHtml(entry.pasaran)}</strong>` : ''}</p>
+        </div>
+        <div class="khotib-spotlight-meta">
+          <div class="khotib-spot-chip">
+            <span>Bilal (No. ${entry.bCode})</span>
+            <strong>${escHtml(entry.bilal)}</strong>
+          </div>
+          <div class="khotib-spot-chip">
+            <span>Muadzin (No. ${entry.mCode})</span>
+            <strong>${escHtml(entry.muadzin)}</strong>
           </div>
         </div>
-      `;
-    }
+        <div class="khotib-spotlight-actions">
+          <a href="${buildFridayWaHref(entry, kh)}" target="_blank" rel="noopener" class="btn-spot-wa">
+            <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 2a8 8 0 0 0-6.8 12.2L2 18l3.9-1.1A8 8 0 1 0 10 2Zm4.4 11.2c-.2.5-1.1 1-1.5 1.1-.4.1-.9.1-1.5-.1-.4-.1-.9-.3-1.5-.6-2.6-1.1-4.3-3.8-4.4-4-.1-.2-1-1.4-1-2.6 0-1.2.6-1.8.9-2 .2-.2.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .6l-.4.5c-.2.2-.3.3-.1.6.2.4.9 1.5 2 2.4 1.3 1.1 2.4 1.5 2.7 1.6.3.1.5.1.7-.1l.8-.9c.2-.2.4-.2.6-.1l1.8.9c.2.1.4.2.5.3.1.2.1.7-.1 1.2Z"/></svg>
+            <span>Ingatkan Petugas via WA</span>
+          </a>
+          <button type="button" class="btn-spot-copy" data-copy-friday="${entry.kind}">Salin Pengingat</button>
+        </div>
+      </div>
+    `;
+
+    const highlightHtml = `
+      <div class="khotib-dual-spotlight">
+        ${buildSpotlightCard(nearest, false)}
+        ${buildSpotlightCard(following, true)}
+      </div>
+    `;
+
+    const isMatchingUpcomingRow = (bIdx, tgl) => {
+      if (nearest.year === schedYear && nearest.monthIdx === bIdx && nearest.dayNum === Number(tgl)) {
+        return 'nearest';
+      }
+      if (following.year === schedYear && following.monthIdx === bIdx && following.dayNum === Number(tgl)) {
+        return 'following';
+      }
+      return '';
+    };
 
     const petugasRowsHtml = petugas
       .map(
@@ -1141,9 +1392,11 @@ document.addEventListener('DOMContentLoaded', () => {
             const pk = byNo[r.k] || {};
             const pb = byNo[r.b] || {};
             const pm = byNo[r.m] || {};
+            const matchType = isMatchingUpcomingRow(b.index, r.tgl);
+            const rowClass = matchType === 'nearest' ? ' class="jm-row-nearest"' : matchType === 'following' ? ' class="jm-row-following"' : '';
             const tip = `Khotib: ${pk.khotib || '-'} | Bilal: ${pb.bilal || '-'} | Muadzin: ${pm.muadzin || '-'}`;
             return `
-              <tr title="${escHtml(tip)}">
+              <tr${rowClass} title="${escHtml(tip)}">
                 <td class="jm-tgl">${escHtml(r.tgl)}</td>
                 <td class="jm-k">${escHtml(r.k)}</td>
                 <td class="jm-b">${escHtml(r.b)}</td>
@@ -1195,9 +1448,16 @@ document.addEventListener('DOMContentLoaded', () => {
           const pk = byNo[r.k] || {};
           const pb = byNo[r.b] || {};
           const pm = byNo[r.m] || {};
+          const matchType = isMatchingUpcomingRow(b.index, r.tgl);
+          const tagHtml =
+            matchType === 'nearest'
+              ? ' <span class="jm-inline-tag is-nearest">Terdekat</span>'
+              : matchType === 'following'
+              ? ' <span class="jm-inline-tag is-following">Jum’at Depan</span>'
+              : '';
           return `
-            <tr data-month-idx="${b.index}">
-              <td class="col-bold">${escHtml(r.tgl)} ${escHtml(b.nama)}</td>
+            <tr data-month-idx="${b.index}"${matchType ? ` class="jm-full-${matchType}"` : ''}>
+              <td class="col-bold">${escHtml(r.tgl)} ${escHtml(b.nama)}${tagHtml}</td>
               <td class="col-bold">${escHtml(pk.khotib || '-')} <span class="code-mini">(${r.k})</span></td>
               <td>${escHtml(pb.bilal || '-')} <span class="code-mini">(${r.b})</span></td>
               <td>${escHtml(pm.muadzin || '-')} <span class="code-mini">(${r.m})</span></td>
@@ -1622,6 +1882,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (printBtn) {
       printBtn.addEventListener('click', () => window.print());
     }
+
+    // Khotib reminder copy buttons inside subpage
+    bindReminderCopyButtons(pageView, cms.getData().khotib);
 
     // Khotib 12-Month Calendar <-> Full Names switch & month filter
     const khSwitchBtns = pageView.querySelectorAll('[data-khotib-view]');
