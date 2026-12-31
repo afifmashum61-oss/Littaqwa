@@ -618,7 +618,7 @@
     }
   }
 
-  async function openMobileDownloadSheet(blob, fileName, titleText) {
+  async function openMobileDownloadSheet(blob, fileName, titleText, headingText = 'Template Surat Siap Disimpan') {
     closeMobileDownloadSheet();
 
     const blobUrl = URL.createObjectURL(blob);
@@ -643,27 +643,27 @@
     backdrop.className = 'png-sheet-backdrop';
     backdrop.setAttribute('role', 'dialog');
     backdrop.setAttribute('aria-modal', 'true');
-    backdrop.setAttribute('aria-label', 'Simpan Template PNG');
+    backdrop.setAttribute('aria-label', headingText);
 
     backdrop.innerHTML = `
       <div class="png-sheet-card">
         <div class="png-sheet-head">
           <div>
-            <strong>Template Surat Siap Disimpan</strong>
+            <strong>${escapeHtml(headingText)}</strong>
             <span>${escapeHtml(titleText || fileName)}</span>
           </div>
           <button type="button" class="png-sheet-close" id="pngSheetCloseBtn" aria-label="Tutup">&times;</button>
         </div>
         <div class="png-sheet-preview">
-          <img src="${dataUrl}" alt="${escapeHtml(titleText || 'Template Surat Masjid Littaqwa')}" />
+          <img src="${dataUrl}" alt="${escapeHtml(titleText || 'Dokumen Masjid Littaqwa')}" />
         </div>
         <p class="png-sheet-tip">
-          Jika unduhan tidak otomatis tersimpan di browser HP Anda, klik tombol di bawah atau <strong>tekan &amp; tahan gambar</strong> di atas lalu pilih <strong>Simpan Gambar</strong>.
+          Klik <strong>Unduh File PNG</strong> untuk menyimpan ke perangkat (siap dicetak A4), atau <strong>tekan &amp; tahan gambar</strong> di atas lalu pilih <strong>Simpan Gambar</strong>.
         </p>
         <div class="png-sheet-actions">
           <button type="button" class="btn-admin-primary" id="pngSheetDlBtn">&#11015; Unduh File PNG</button>
           ${canNativeShare ? '<button type="button" class="btn-admin-outline" id="pngSheetShareBtn">&#128228; Bagikan ke WhatsApp / Galeri</button>' : ''}
-          <a href="${blobUrl}" target="_blank" rel="noopener" class="btn-admin-outline" id="pngSheetOpenBtn">&#128065; Buka Gambar Penuh</a>
+          <a href="${blobUrl}" target="_blank" rel="noopener" class="btn-admin-outline" id="pngSheetOpenBtn">&#128065; Buka Gambar Penuh (Cetak)</a>
         </div>
       </div>
     `;
@@ -746,9 +746,264 @@
     }
   }
 
+  async function renderKhotibPosterToCanvas(canvas, kh, getWetonFn, options = {}) {
+    const W = 1414;
+    const H = 2000;
+    const M = 40;
+    const innerW = W - M * 2;
+    const FONT_SANS = '"Plus Jakarta Sans", "Segoe UI", Arial, sans-serif';
+    const FONT_SERIF = '"Times New Roman", Georgia, serif';
+
+    const logo = await loadLogoImage(Boolean(options.preferRaster));
+    const tahun = String((kh && kh.tahun) || '2027');
+    const schedYear = Number(tahun) || 2027;
+    const petugas = (kh && kh.petugas) || [];
+    const bulanList = (kh && kh.bulan) || [];
+    const catatan = (kh && kh.catatan) || 'BAGI PETUGAS YANG BERHALANGAN DIMOHON UNTUK MENGINFORMASIKAN KEPADA KETUA TAKMIR DI NO : 628563069703';
+
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    ctx.textBaseline = 'middle';
+
+    // Background white A4 sheet with refined emerald frame
+    ctx.fillStyle = '#f6fbf8';
+    ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = '#0d4a2b';
+    ctx.lineWidth = 4;
+    ctx.strokeRect(18, 18, W - 36, H - 36);
+    ctx.strokeStyle = '#d9b44a';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(26, 26, W - 52, H - 52);
+
+    // 1. Header Banner
+    const headGrad = ctx.createLinearGradient(M, 36, W - M, 174);
+    headGrad.addColorStop(0, '#093c21');
+    headGrad.addColorStop(0.55, '#145a35');
+    headGrad.addColorStop(1, '#0b4426');
+    drawRoundedRectPath(ctx, M, 36, innerW, 136, 16);
+    ctx.fillStyle = headGrad;
+    ctx.fill();
+    ctx.strokeStyle = '#e2be59';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    if (logo) {
+      drawRoundedRectPath(ctx, M + 20, 50, 108, 108, 14);
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.drawImage(logo, M + 26, 54, 96, 100);
+    }
+
+    const headCenterX = M + 140 + (innerW - 160) / 2;
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#f3dc93';
+    ctx.font = `700 20px ${FONT_SANS}`;
+    ctx.fillText('MASJID LITTAQWA PLANDI - JOMBANG', headCenterX, 74);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = `800 34px ${FONT_SERIF}`;
+    ctx.fillText(`JADWAL IMAM, KHATIB, BILAL & MUADZIN SHOLAT JUM’AT`, headCenterX, 114);
+
+    ctx.fillStyle = '#e8f5ed';
+    ctx.font = `700 20px ${FONT_SANS}`;
+    ctx.fillText(`TAHUN ${tahun} (JANUARI – DESEMBER) · LENGKAP WETON / PASARAN JAWA`, headCenterX, 148);
+
+    // 2. 10-Officer Table
+    const tY = 190;
+    const tHeadH = 36;
+    const tRowH = 31;
+    const colW = [64, 430, 340, 310, 190]; // Sum = 1334 = innerW
+    const colHeaders = ['NO', 'KHOTIB / IMAM', 'BILAL', 'MUADZIN', 'PASARAN'];
+
+    drawRoundedRectPath(ctx, M, tY, innerW, tHeadH + petugas.length * tRowH, 10);
+    ctx.save();
+    ctx.clip();
+
+    // Header row
+    ctx.fillStyle = '#0e4c2c';
+    ctx.fillRect(M, tY, innerW, tHeadH);
+    let cx = M;
+    ctx.fillStyle = '#ffffff';
+    ctx.font = `800 17px ${FONT_SANS}`;
+    colHeaders.forEach((h, i) => {
+      ctx.textAlign = i === 0 || i === 4 ? 'center' : 'left';
+      const tx = i === 0 || i === 4 ? cx + colW[i] / 2 : cx + 14;
+      ctx.fillText(h, tx, tY + tHeadH / 2);
+      cx += colW[i];
+    });
+
+    // Officer rows
+    const colFills = ['#ffffff', '#eaf7ef', '#fef9e7', '#fef2f2', '#f7faf8'];
+    petugas.forEach((p, rIdx) => {
+      const ry = tY + tHeadH + rIdx * tRowH;
+      let rx = M;
+      const vals = [String(p.no), p.khotib || '-', p.bilal || '-', p.muadzin || '—', p.ket || '-'];
+      vals.forEach((val, cIdx) => {
+        ctx.fillStyle = rIdx % 2 === 1 && cIdx === 0 ? '#f3f7f4' : colFills[cIdx];
+        ctx.fillRect(rx, ry, colW[cIdx], tRowH);
+        ctx.strokeStyle = '#cfe0d5';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(rx, ry, colW[cIdx], tRowH);
+
+        ctx.fillStyle = cIdx === 1 ? '#0c3f24' : '#183324';
+        ctx.font = cIdx === 0 || cIdx === 1 ? `700 17px ${FONT_SANS}` : `600 16.5px ${FONT_SANS}`;
+        ctx.textAlign = cIdx === 0 || cIdx === 4 ? 'center' : 'left';
+        const tx = cIdx === 0 || cIdx === 4 ? rx + colW[cIdx] / 2 : rx + 14;
+        ctx.fillText(val, tx, ry + tRowH / 2);
+        rx += colW[cIdx];
+      });
+    });
+
+    ctx.restore();
+    drawRoundedRectPath(ctx, M, tY, innerW, tHeadH + petugas.length * tRowH, 10);
+    ctx.strokeStyle = '#155c36';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+
+    // 3. 12-Month 2027 Calendar Grid (4 columns x 3 rows)
+    const gTop = tY + tHeadH + petugas.length * tRowH + 22;
+    const gGapX = 14;
+    const gGapY = 16;
+    const cardW = Math.floor((innerW - gGapX * 3) / 4); // 323px
+    const cardH = 424;
+    const subColW = [46, 95, 60, 61, cardW - 262]; // TGL | WETON | KHT | BLL | MDZ
+    const subColHead = ['TGL', 'WETON', 'KHT', 'BLL', 'MDZ'];
+    const subColHeadBg = ['#eef5f0', '#eef5f0', '#d8f3e1', '#fef3c7', '#fee2e2'];
+    const subColHeadFg = ['#153d28', '#153d28', '#0d4a2b', '#854d0e', '#991b1b'];
+    const subColBg = ['#f9fbfa', '#f5f9f6', '#eefaf2', '#fffbeb', '#fff5f5'];
+    const subColFg = ['#0f3822', '#355744', '#0d4a2b', '#78350f', '#991b1b'];
+
+    bulanList.slice(0, 12).forEach((b, idx) => {
+      const col = idx % 4;
+      const row = Math.floor(idx / 4);
+      const x = M + col * (cardW + gGapX);
+      const y = gTop + row * (cardH + gGapY);
+
+      drawRoundedRectPath(ctx, x, y, cardW, cardH, 12);
+      ctx.save();
+      ctx.clip();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(x, y, cardW, cardH);
+
+      // Month header
+      ctx.fillStyle = '#0e4c2c';
+      ctx.fillRect(x, y, cardW, 38);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = `800 18px ${FONT_SANS}`;
+      ctx.textAlign = 'center';
+      ctx.fillText(`${b.nama} ${tahun}`, x + cardW / 2, y + 19);
+
+      // Subheaders
+      const shY = y + 38;
+      const shH = 30;
+      let sx = x;
+      subColHead.forEach((h, i) => {
+        ctx.fillStyle = subColHeadBg[i];
+        ctx.fillRect(sx, shY, subColW[i], shH);
+        ctx.strokeStyle = '#d5e3da';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(sx, shY, subColW[i], shH);
+        ctx.fillStyle = subColHeadFg[i];
+        ctx.font = `800 13.5px ${FONT_SANS}`;
+        ctx.textAlign = 'center';
+        ctx.fillText(h, sx + subColW[i] / 2, shY + shH / 2);
+        sx += subColW[i];
+      });
+
+      // Month rows
+      const rows = b.rows || [];
+      const rowAreaH = cardH - 68;
+      const rH = Math.min(58, Math.floor(rowAreaH / Math.max(rows.length, 5)));
+      rows.forEach((r, rIdx) => {
+        const ry = shY + shH + rIdx * rH;
+        if (r.special) {
+          ctx.fillStyle = '#fef2f2';
+          ctx.fillRect(x, ry, cardW, rH);
+          ctx.strokeStyle = '#e6d3d3';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(x, ry, subColW[0], rH);
+          ctx.strokeRect(x + subColW[0], ry, cardW - subColW[0], rH);
+
+          ctx.fillStyle = '#dc2626';
+          ctx.font = `800 18px ${FONT_SANS}`;
+          ctx.textAlign = 'center';
+          ctx.fillText(String(r.tgl), x + subColW[0] / 2, ry + rH / 2);
+          ctx.font = `800 16px ${FONT_SANS}`;
+          ctx.fillText(String(r.special), x + subColW[0] + (cardW - subColW[0]) / 2, ry + rH / 2);
+          return;
+        }
+
+        const weton = typeof getWetonFn === 'function' ? getWetonFn(new Date(schedYear, b.index, Number(r.tgl))) : '';
+        const vals = [String(r.tgl), weton, String(r.k), String(r.b), String(r.m)];
+        let rx = x;
+        vals.forEach((val, cIdx) => {
+          ctx.fillStyle = subColBg[cIdx];
+          ctx.fillRect(rx, ry, subColW[cIdx], rH);
+          ctx.strokeStyle = '#e2ece6';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(rx, ry, subColW[cIdx], rH);
+          ctx.fillStyle = subColFg[cIdx];
+          ctx.font = cIdx === 1 ? `700 14.5px ${FONT_SANS}` : `800 18px ${FONT_SANS}`;
+          ctx.textAlign = 'center';
+          ctx.fillText(val, rx + subColW[cIdx] / 2, ry + rH / 2);
+          rx += subColW[cIdx];
+        });
+      });
+
+      ctx.restore();
+      drawRoundedRectPath(ctx, x, y, cardW, cardH, 12);
+      ctx.strokeStyle = '#1b633c';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+    });
+
+    // 4. Footer Notice Bar
+    const footY = H - 90;
+    drawRoundedRectPath(ctx, M, footY, innerW, 54, 12);
+    ctx.fillStyle = '#fef9e7';
+    ctx.fill();
+    ctx.strokeStyle = '#d9b44a';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#0d4427';
+    ctx.font = `800 18px ${FONT_SANS}`;
+    ctx.textAlign = 'center';
+    ctx.fillText(catatan, W / 2, footY + 27);
+  }
+
+  async function downloadKhotibPosterPng(kh, getWetonFn, forceOpenSheet = false) {
+    const canvas = document.createElement('canvas');
+    await renderKhotibPosterToCanvas(canvas, kh, getWetonFn, { preferRaster: false });
+
+    let blob = null;
+    try {
+      blob = await canvasToPngBlob(canvas);
+    } catch (_) {
+      await renderKhotibPosterToCanvas(canvas, kh, getWetonFn, { preferRaster: true });
+      blob = await canvasToPngBlob(canvas);
+    }
+
+    const tahun = String((kh && kh.tahun) || '2027');
+    const fileName = `jadwal-khotib-bilal-masjid-littaqwa-${tahun}.png`;
+    triggerBlobDownload(blob, fileName);
+
+    if (forceOpenSheet || isMobileDevice()) {
+      await openMobileDownloadSheet(
+        blob,
+        fileName,
+        `Jadwal Sholat Jum’at ${tahun} (A4 HD Siap Cetak)`,
+        'Poster Jadwal Siap Cetak / Simpan'
+      );
+    }
+  }
+
   window.LITTAQWA_LETTER = {
     renderToCanvas,
     downloadPng,
+    renderKhotibPosterToCanvas,
+    downloadKhotibPosterPng,
     buildDefaultConfig,
     getDefaultDateIndo,
     getDefaultSigners

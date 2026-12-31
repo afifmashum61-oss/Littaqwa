@@ -1599,6 +1599,12 @@ document.addEventListener('DOMContentLoaded', () => {
       .join('');
 
     return `
+      <!-- Header Khusus Cetak A4 -->
+      <div class="khotib-print-banner">
+        <h2>JADWAL IMAM, KHATIB, BILAL &amp; MUADZIN SHOLAT JUM&rsquo;AT TAHUN ${escHtml(kh.tahun || '2027')}</h2>
+        <p>Masjid Littaqwa, Plandi &ndash; Jombang &middot; Lengkap Kalender 12 Bulan &amp; Weton Pasaran Jawa</p>
+      </div>
+
       ${highlightHtml}
 
       <!-- Bagian 1: Daftar 10 Petugas -->
@@ -1608,7 +1614,10 @@ document.addEventListener('DOMContentLoaded', () => {
             <h3>Daftar Imam, Khatib, Bilal &amp; Muadzin Sholat Jum&rsquo;at</h3>
             <p class="panel-sub">Kode nomor 1&ndash;10 mengacu pada tabel kalender jadwal bulanan di bawah.</p>
           </div>
-          <button type="button" class="btn-outline-emerald" id="pagePrintBtn">Cetak Jadwal</button>
+          <div class="khotib-action-group">
+            <button type="button" class="btn-admin-primary btn-khotib-png" id="khotibDownloadPngBtn">&#11015; Unduh Poster (PNG)</button>
+            <button type="button" class="btn-outline-emerald" id="pagePrintBtn">&#128424; Cetak Jadwal</button>
+          </div>
         </div>
         <div class="sk-table-wrap">
           <table class="sk-table khotib-officers-table">
@@ -2010,7 +2019,47 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const printBtn = document.getElementById('orgPrintBtn') || document.getElementById('pagePrintBtn');
     if (printBtn) {
-      printBtn.addEventListener('click', () => window.print());
+      printBtn.addEventListener('click', () => {
+        // Force-reveal every panel before printing so nothing is hidden at opacity: 0
+        pageView.querySelectorAll('.reveal-pending').forEach((el) => {
+          el.classList.remove('reveal-pending');
+          el.classList.add('reveal-in');
+        });
+
+        let printTriggered = false;
+        const onBeforePrint = () => {
+          printTriggered = true;
+        };
+        window.addEventListener('beforeprint', onBeforePrint, { once: true });
+
+        try {
+          window.print();
+        } catch (_) {}
+
+        // If running inside an embedded webview / PWA / APK where window.print() is blocked,
+        // automatically open the A4 HD Poster PNG ready to save & print on #khotib
+        window.setTimeout(() => {
+          window.removeEventListener('beforeprint', onBeforePrint);
+          if (!printTriggered && activePageKey === 'khotib' && window.LITTAQWA_LETTER && typeof window.LITTAQWA_LETTER.downloadKhotibPosterPng === 'function') {
+            window.LITTAQWA_LETTER.downloadKhotibPosterPng(cms.getData().khotib, getJavanesePasaran, true);
+          }
+        }, 450);
+      });
+    }
+
+    const khotibPngBtn = document.getElementById('khotibDownloadPngBtn');
+    if (khotibPngBtn && window.LITTAQWA_LETTER && typeof window.LITTAQWA_LETTER.downloadKhotibPosterPng === 'function') {
+      khotibPngBtn.addEventListener('click', async () => {
+        const orig = khotibPngBtn.textContent;
+        khotibPngBtn.disabled = true;
+        khotibPngBtn.textContent = 'Menyiapkan Poster...';
+        try {
+          await window.LITTAQWA_LETTER.downloadKhotibPosterPng(cms.getData().khotib, getJavanesePasaran, false);
+        } finally {
+          khotibPngBtn.disabled = false;
+          khotibPngBtn.textContent = orig;
+        }
+      });
     }
 
     // Selapanan poster zoom lightbox

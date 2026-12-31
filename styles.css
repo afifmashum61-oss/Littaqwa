@@ -3456,15 +3456,71 @@ a {
   gap: 12px;
 }
 
-/* Print Styles for Full Subpages (including Org Chart & Tables) */
+/* Print Styles for Full Subpages (including Org Chart, Keuangan & Khotib 2027) */
+.khotib-print-banner {
+  display: none;
+}
+
+.khotib-action-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn-khotib-png {
+  font-size: 13px !important;
+  padding: 8.5px 15px !important;
+}
+
 @media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
   .site-header,
   .site-footer,
   .subpage-hero,
   .subpage-tabs-bar,
   .org-toolbar,
-  .btn-outline-emerald {
+  .btn-outline-emerald,
+  .khotib-dual-spotlight,
+  .khotib-view-switch,
+  .khotib-filter-bar,
+  .khotib-action-group,
+  #adminTopBar,
+  .admin-bottom-bar,
+  .png-sheet-backdrop {
     display: none !important;
+  }
+
+  .reveal-pending,
+  .reveal-in {
+    opacity: 1 !important;
+    transform: none !important;
+    visibility: visible !important;
+  }
+
+  .khotib-print-banner {
+    display: block !important;
+    text-align: center;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    border-bottom: 2.5px solid #0d4a2b;
+    background: #f3f9f5;
+  }
+
+  .khotib-print-banner h2 {
+    margin: 0 0 2px;
+    font-size: 16px;
+    color: #0d4a2b;
+  }
+
+  .khotib-print-banner p {
+    margin: 0;
+    font-size: 11.5px;
+    color: #2f513e;
   }
 
   .subpage-content {
@@ -3474,6 +3530,56 @@ a {
   .container {
     max-width: 100%;
     padding: 0;
+  }
+
+  .khotib-panel {
+    box-shadow: none !important;
+    border: 1px solid #cfdcd3 !important;
+    padding: 10px 12px !important;
+    margin-bottom: 10px !important;
+    break-inside: avoid;
+  }
+
+  .khotib-panel .panel-header-row h3 {
+    font-size: 13.5px !important;
+  }
+
+  .khotib-panel .panel-sub {
+    display: none !important;
+  }
+
+  .khotib-officers-table th,
+  .khotib-officers-table td {
+    padding: 4px 6px !important;
+    font-size: 10.5px !important;
+  }
+
+  .jm-calendar-grid {
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  .jm-month-card {
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+
+  .jm-month-head {
+    padding: 4px 8px !important;
+    font-size: 10.5px !important;
+  }
+
+  .jm-month-table th,
+  .jm-month-table td {
+    padding: 3px 2px !important;
+    font-size: 9.8px !important;
+  }
+
+  .khotib-notice-box {
+    margin-top: 10px !important;
+    padding: 7px 10px !important;
+    font-size: 10.5px !important;
   }
 }
 
