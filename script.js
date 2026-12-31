@@ -234,9 +234,6 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function renderPrayerSchedule() {
-    if (window.LITTAQWA_ADZAN) {
-      window.LITTAQWA_ADZAN.updatePrayerTimes(livePrayerTimes);
-    }
     const statuses = computePrayerStatuses(new Date());
 
     PRAYER_KEYS.forEach((key) => {
