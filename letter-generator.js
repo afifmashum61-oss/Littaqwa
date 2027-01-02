@@ -194,23 +194,152 @@
     return curY;
   }
 
+  const BULAN_INDO = [
+    'Januari',
+    'Februari',
+    'Maret',
+    'April',
+    'Mei',
+    'Juni',
+    'Juli',
+    'Agustus',
+    'September',
+    'Oktober',
+    'November',
+    'Desember'
+  ];
+
+  const HARI_INDO = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jum’at', 'Sabtu'];
+
+  const ROMAN_MONTHS = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+
+  const MONTH_LOOKUP = {
+    januari: 1, jan: 1,
+    februari: 2, feb: 2, pebruari: 2,
+    maret: 3, mar: 3,
+    april: 4, apr: 4,
+    mei: 5,
+    juni: 6, jun: 6,
+    juli: 7, jul: 7,
+    agustus: 8, agt: 8, agus: 8, agu: 8,
+    september: 9, sep: 9, sept: 9,
+    oktober: 10, okt: 10,
+    november: 11, nov: 11, nopember: 11, nop: 11,
+    desember: 12, des: 12
+  };
+
+  function pad3(n) {
+    return String(Math.max(1, Number(n) || 1)).padStart(3, '0');
+  }
+
+  function toRomanMonth(month1Based) {
+    const idx = Math.max(1, Math.min(12, Number(month1Based) || 1)) - 1;
+    return ROMAN_MONTHS[idx];
+  }
+
+  function parseMonthYearFromText(text, fallbackDate = new Date()) {
+    const str = String(text || '').trim();
+    let month = fallbackDate.getMonth() + 1;
+    let year = fallbackDate.getFullYear();
+
+    // Match Indonesian month name (e.g. "Plandi, 2 Januari 2027" or "15 Feb 2027")
+    const wordMatches = str.toLowerCase().match(/[a-z]+/g) || [];
+    for (let i = 0; i < wordMatches.length; i += 1) {
+      if (MONTH_LOOKUP[wordMatches[i]]) {
+        month = MONTH_LOOKUP[wordMatches[i]];
+        break;
+      }
+    }
+
+    // Match numeric DD/MM/YYYY or YYYY-MM-DD if no month name found
+    const dmy = str.match(/\b(\d{1,2})[\/\-](\d{1,2})[\/\-](20\d{2})\b/);
+    if (dmy) {
+      const mNum = Number(dmy[2]);
+      if (mNum >= 1 && mNum <= 12) month = mNum;
+      year = Number(dmy[3]);
+    } else {
+      const yMatch = str.match(/\b(20\d{2})\b/);
+      if (yMatch) {
+        year = Number(yMatch[1]);
+      }
+    }
+
+    return { month, year };
+  }
+
+  function getLetterCodeForMode(mode = 'undangan') {
+    if (mode === 'surat') return 'TML.SRT';
+    return 'TML.UND';
+  }
+
+  function getNextSequenceForYear(year, code) {
+    const cms = window.LITTAQWA_CMS;
+    let maxSeq = 0;
+    const scanNomor = (nomorStr) => {
+      if (!nomorStr) return;
+      const m = String(nomorStr).trim().match(/^(\d{1,4})\/([A-Z0-9.\-]+)\/([IVX]+|\d{1,2})\/(20\d{2})$/i);
+      if (!m) return;
+      const seq = Number(m[1]);
+      const itemCode = m[2].toUpperCase();
+      const itemYear = Number(m[4]);
+      if (itemYear === Number(year) && (!code || itemCode === code.toUpperCase())) {
+        if (seq > maxSeq) maxSeq = seq;
+      }
+    };
+
+    if (cms && typeof cms.getData === 'function') {
+      const data = cms.getData() || {};
+      (data.undangan || []).forEach((u) => {
+        if (u && u.templateConfig && u.templateConfig.nomor) {
+          scanNomor(u.templateConfig.nomor);
+        }
+      });
+      (data.arsip || []).forEach((a) => {
+        if (a && a.nomor) scanNomor(a.nomor);
+        if (a && a.templateConfig && a.templateConfig.nomor) {
+          scanNomor(a.templateConfig.nomor);
+        }
+      });
+    }
+
+    return maxSeq + 1;
+  }
+
+  function generateNextLetterNumber(mode = 'undangan', dateTextOrObj = null) {
+    const refDate = dateTextOrObj instanceof Date ? dateTextOrObj : new Date();
+    const parsed = typeof dateTextOrObj === 'string' && dateTextOrObj.trim()
+      ? parseMonthYearFromText(dateTextOrObj, refDate)
+      : { month: refDate.getMonth() + 1, year: refDate.getFullYear() };
+    const code = getLetterCodeForMode(mode);
+    const seq = getNextSequenceForYear(parsed.year, code);
+    return `${pad3(seq)}/${code}/${toRomanMonth(parsed.month)}/${parsed.year}`;
+  }
+
+  function syncLetterNumberWithDate(currentNomor, mode = 'undangan', dateText = '') {
+    const parsed = parseMonthYearFromText(dateText, new Date());
+    const code = getLetterCodeForMode(mode);
+    const roman = toRomanMonth(parsed.month);
+    const m = String(currentNomor || '').trim().match(/^(\d{1,4})\/([A-Z0-9.\-]+)\/([IVX]+|\d{1,2})\/(20\d{2})$/i);
+    if (m) {
+      const prevYear = Number(m[4]);
+      const prevCode = m[2].toUpperCase();
+      // If year or letter type changed, recalculate next sequence for that year/type (starts at 001 for a new year)
+      const seq = prevYear === parsed.year && prevCode === code
+        ? Number(m[1])
+        : getNextSequenceForYear(parsed.year, code);
+      return `${pad3(seq)}/${code}/${roman}/${parsed.year}`;
+    }
+    return generateNextLetterNumber(mode, dateText);
+  }
+
   function getDefaultDateIndo() {
-    const bulan = [
-      'Januari',
-      'Februari',
-      'Maret',
-      'April',
-      'Mei',
-      'Juni',
-      'Juli',
-      'Agustus',
-      'September',
-      'Oktober',
-      'November',
-      'Desember'
-    ];
     const now = new Date();
-    return `Plandi, ${now.getDate()} ${bulan[now.getMonth()]} ${now.getFullYear()}`;
+    return `Plandi, ${now.getDate()} ${BULAN_INDO[now.getMonth()]} ${now.getFullYear()}`;
+  }
+
+  function getDefaultEventDateIndo() {
+    const now = new Date();
+    return `${HARI_INDO[now.getDay()]}, ${now.getDate()} ${BULAN_INDO[now.getMonth()]} ${now.getFullYear()}`;
   }
 
   function getDefaultSigners() {
@@ -230,20 +359,23 @@
 
   function buildDefaultConfig(overrides = {}) {
     const signers = getDefaultSigners();
+    const mode = overrides.mode || 'undangan';
+    const tanggalSurat = overrides.tanggalSurat || getDefaultDateIndo();
+    const autoNomor = generateNextLetterNumber(mode, tanggalSurat);
     return Object.assign(
       {
-        mode: 'undangan', // 'undangan' | 'surat' | 'kosong'
+        mode, // 'undangan' | 'surat' | 'kosong'
         style: 'formal', // 'formal' (Resmi Klasik A4) | 'elegan' (Berbingkai Hijau-Emas WA)
-        nomor: '007/TML.UND/XII/2026',
+        nomor: autoNomor,
         lampiran: '-',
         perihal: 'Undangan Kegiatan Masjid Littaqwa',
-        tanggalSurat: getDefaultDateIndo(),
+        tanggalSurat,
         kepada: 'Bapak/Ibu Jamaah & Pengurus Takmir Masjid Littaqwa',
         diTempat: 'Tempat',
         salamPembuka: 'Assalamu’alaikum Warahmatullahi Wabarakatuh.',
         pembuka:
           'Puji syukur kehadirat Allah SWT atas segala limpahan rahmat dan karunia-Nya. Shalawat serta salam semoga senantiasa tercurah kepada junjungan kita Nabi Muhammad SAW.\n\nDengan hormat, bersama ini kami mengundang Bapak/Ibu/Saudara/i untuk berkenan menghadiri kegiatan Masjid Littaqwa Plandi - Jombang yang Insya Allah akan dilaksanakan pada:',
-        hariTanggal: 'Rabu, 30 Desember 2026',
+        hariTanggal: getDefaultEventDateIndo(),
         waktu: '19.30 WIB (Ba’da Isya) – Selesai',
         tempat: 'Masjid Littaqwa, Jln. Pembina No. 23, Plandi - Jombang',
         acara: 'Kajian Rutin & Musyawarah Takmir Masjid',
@@ -1005,6 +1137,9 @@
     renderKhotibPosterToCanvas,
     downloadKhotibPosterPng,
     buildDefaultConfig,
+    generateNextLetterNumber,
+    syncLetterNumberWithDate,
+    toRomanMonth,
     getDefaultDateIndo,
     getDefaultSigners
   };

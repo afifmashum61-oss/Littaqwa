@@ -661,8 +661,8 @@
         <form class="admin-card-panel admin-form-grid" id="formArsip">
           <h3>Tambah Arsip Surat</h3>
           <div class="admin-grid-3">
-            <div class="admin-field"><label>Nomor Surat</label><input name="nomor" required placeholder="SU/05/ML-PJ/2026" /></div>
-            <div class="admin-field"><label>Tanggal</label><input name="tanggal" required placeholder="29 Des 2026" /></div>
+            <div class="admin-field"><label>Nomor Surat</label><input name="nomor" required placeholder="001/TML.SRT/I/2027" /></div>
+            <div class="admin-field"><label>Tanggal</label><input name="tanggal" required placeholder="02 Jan 2027" /></div>
             <div class="admin-field"><label>Kategori</label><input name="jenis" required placeholder="Surat Keputusan / Surat Keluar" /></div>
           </div>
           <div class="admin-grid-2">
@@ -755,10 +755,16 @@
             </div>
 
             <div class="admin-grid-3">
-              <div class="admin-field"><label>Nomor Surat</label><input name="nomor" value="${esc(def.nomor)}" /></div>
+              <div class="admin-field">
+                <label>Nomor Surat (Otomatis)</label>
+                <input name="nomor" id="letterNomorInput" value="${esc(def.nomor)}" />
+              </div>
               <div class="admin-field"><label>Lampiran</label><input name="lampiran" value="${esc(def.lampiran)}" /></div>
               <div class="admin-field"><label>Perihal</label><input name="perihal" value="${esc(def.perihal)}" /></div>
             </div>
+            <p class="admin-help" style="margin:-6px 0 4px;font-size:12px;">
+              Aturan penomoran: mulai <strong>001</strong> tiap awal tahun baru (Januari 2027 &rarr; <code>001/TML.UND/I/2027</code>), bulan otomatis menyesuaikan angka Romawi (<code>I</code>&ndash;<code>XII</code>) sesuai Tanggal Surat.
+            </p>
 
             <div class="admin-grid-2">
               <div class="admin-field"><label>Kepada Yth.</label><input name="kepada" value="${esc(def.kepada)}" /></div>
@@ -1440,6 +1446,34 @@
         }
         window.LITTAQWA_LETTER.renderToCanvas(previewCanvas, cfg);
       };
+
+      const modeSelect = formStudio.querySelector('#letterModeSelect');
+      const tanggalInput = formStudio.querySelector('input[name="tanggalSurat"]');
+      const nomorInput = formStudio.querySelector('#letterNomorInput');
+
+      const syncNomorFromDateOrMode = () => {
+        if (!nomorInput || !window.LITTAQWA_LETTER.syncLetterNumberWithDate) return;
+        const modeVal = modeSelect ? modeSelect.value : 'undangan';
+        const tglVal = tanggalInput ? tanggalInput.value : '';
+        if (modeVal === 'kosong') return;
+        nomorInput.value = window.LITTAQWA_LETTER.syncLetterNumberWithDate(nomorInput.value, modeVal, tglVal);
+      };
+
+      if (modeSelect) {
+        modeSelect.addEventListener('change', () => {
+          syncNomorFromDateOrMode();
+          refreshPreview();
+        });
+      }
+      if (tanggalInput) {
+        tanggalInput.addEventListener('change', () => {
+          syncNomorFromDateOrMode();
+          refreshPreview();
+        });
+        tanggalInput.addEventListener('input', () => {
+          syncNomorFromDateOrMode();
+        });
+      }
 
       let previewTimer = null;
       formStudio.addEventListener('input', () => {
