@@ -5150,6 +5150,18 @@ a {
   transform: translateY(-1px);
 }
 
+body.has-admin-bar .site-footer {
+  padding-bottom: 66px;
+}
+
+.admin-mobile-picker {
+  display: none;
+}
+
+.admin-mobile-footer-panel {
+  display: none;
+}
+
 .admin-mobile-footer-actions {
   display: none;
 }
@@ -5566,17 +5578,24 @@ a {
 @media (max-width: 960px) {
   .admin-layout {
     grid-template-columns: 1fr;
+    gap: 16px;
   }
 
   .admin-sidebar {
-    position: static;
-    padding: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    padding: 10px 12px;
+    border-radius: 14px;
+    box-shadow: 0 8px 20px rgba(10, 46, 25, 0.1);
   }
 
   .admin-sidebar-list {
     flex-direction: row;
     overflow-x: auto;
-    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+    gap: 6px;
+    padding-bottom: 2px;
     scrollbar-width: none;
   }
 
@@ -5586,8 +5605,10 @@ a {
 
   .admin-nav-btn {
     width: auto;
+    flex-shrink: 0;
     white-space: nowrap;
-    border: 1px solid #d9e6de;
+    border: 1px solid #d5e4db;
+    background: #f6faf7;
     padding: 7px 13px;
     font-size: 12.6px;
   }
@@ -5596,13 +5617,22 @@ a {
     display: none;
   }
 
+  .admin-mobile-footer-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 6px;
+    padding: 14px;
+    background: #ffffff;
+    border: 1px solid #d5e4db;
+    border-radius: 16px;
+    box-shadow: 0 6px 16px rgba(10, 46, 25, 0.06);
+  }
+
   .admin-mobile-footer-actions {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 10px;
-    margin-top: 8px;
-    padding-top: 14px;
-    border-top: 1px solid #d9e6de;
   }
 
   .admin-stats-grid {
@@ -5610,27 +5640,316 @@ a {
   }
 }
 
-@media (max-width: 640px) {
-  .admin-grid-2,
-  .admin-grid-3,
-  .admin-grid-4,
-  .admin-stats-grid {
-    grid-template-columns: 1fr;
+@media (max-width: 768px) {
+  /* Prevent iOS Safari auto-zoom when focusing inputs */
+  .admin-field input,
+  .admin-field select,
+  .admin-field textarea {
+    font-size: 16px;
+    padding: 10px 12px;
+  }
+}
+
+@media (max-width: 680px) {
+  body.has-admin-bar .site-footer {
+    padding-bottom: 92px;
   }
 
-  .admin-card-panel {
-    padding: 16px 14px;
+  /* Compact Floating Bottom Admin Bar on Phone */
+  .admin-status-bar {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
   }
 
-  .admin-login-head,
+  .admin-status-inner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 7px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  .admin-status-left {
+    justify-content: center;
+    gap: 6px;
+    font-size: 11.8px;
+    min-width: 0;
+  }
+
+  .admin-status-email {
+    max-width: 170px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .admin-status-actions {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .admin-bar-btn {
+    padding: 8px 10px;
+    font-size: 12.2px;
+    text-align: center;
+  }
+
+  /* Login Card on Phone */
+  .admin-login-shell {
+    padding: 20px 0 36px;
+    min-height: auto;
+    align-items: flex-start;
+  }
+
+  .admin-login-card {
+    border-radius: 16px;
+  }
+
+  .admin-login-head {
+    padding: 20px 18px 18px;
+  }
+
+  .admin-login-head h1 {
+    font-size: 21px;
+  }
+
   .admin-login-form {
-    padding-left: 18px;
-    padding-right: 18px;
+    padding: 18px 18px 14px;
+    gap: 13px;
+  }
+
+  .admin-login-form .btn-admin-primary {
+    width: 100%;
+    padding: 12px 18px;
+    font-size: 14.5px;
   }
 
   .admin-connection-note {
-    margin-left: 18px;
-    margin-right: 18px;
+    margin: 0 18px 14px;
+    font-size: 12px;
+  }
+
+  .admin-login-foot {
+    padding: 12px 18px 16px;
+  }
+
+  /* Admin Dashboard Hero & Shell on Phone */
+  .admin-hero {
+    padding: 18px 0 18px;
+  }
+
+  .admin-hero h1 {
+    font-size: 22px;
+    line-height: 1.25;
+  }
+
+  .admin-hero p {
+    font-size: 12.8px;
+    word-break: break-word;
+  }
+
+  .admin-autosave-badge {
+    width: 100%;
+    justify-content: center;
+    white-space: normal;
+    text-align: center;
+    font-size: 12px;
+    padding: 7px 12px;
+  }
+
+  .admin-shell {
+    padding: 14px 0 34px;
+  }
+
+  /* Sticky Quick Menu Picker + Scrollable Chips on Phone */
+  .admin-sidebar {
+    padding: 10px 12px 11px;
+  }
+
+  .admin-sidebar-title {
+    display: none;
+  }
+
+  .admin-mobile-picker {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 9px;
+  }
+
+  .admin-mobile-picker label {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--gold-600);
+  }
+
+  .admin-mobile-picker select {
+    width: 100%;
+    border: 1.5px solid #17623a;
+    background: #f2f8f4;
+    color: #0d4a2b;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: inherit;
+    padding: 9px 12px;
+    border-radius: 10px;
+    outline: none;
+  }
+
+  .admin-section-head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .admin-section-head h2 {
+    font-size: 20px;
+  }
+
+  .admin-section-head p {
+    font-size: 13px;
+  }
+
+  .admin-section-head .btn-admin-primary,
+  .admin-cloud-pill {
+    width: 100%;
+    text-align: center;
+    justify-content: center;
+    white-space: normal;
+  }
+
+  /* Keep 2-column compact stat grid on phones so overview is crisp */
+  .admin-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .admin-stat-box {
+    padding: 13px 12px;
+    border-radius: 13px;
+  }
+
+  .admin-stat-box span {
+    font-size: 11.4px;
+  }
+
+  .admin-stat-box strong {
+    font-size: clamp(15px, 4.1vw, 18.5px);
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .admin-grid-2,
+  .admin-grid-3,
+  .admin-grid-4 {
+    grid-template-columns: 1fr;
+    gap: 11px;
+  }
+
+  .admin-card-panel {
+    padding: 15px 14px;
+    border-radius: 14px;
+  }
+
+  .admin-card-panel h3 {
+    font-size: 15.5px;
+  }
+
+  .admin-btn-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .admin-btn-row .btn-admin-primary,
+  .admin-btn-row .btn-admin-outline,
+  .admin-btn-row .btn-admin-danger,
+  .admin-btn-row .admin-file-label {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+    padding: 11px 16px;
+  }
+
+  /* List Cards (Kegiatan, Pengumuman, Undangan, LPJ) */
+  .admin-list-card {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 13px;
+    gap: 11px;
+  }
+
+  .admin-list-main {
+    min-width: 0;
+    width: 100%;
+    align-items: flex-start;
+    gap: 11px;
+  }
+
+  .admin-mini-thumb {
+    width: 58px;
+    height: 58px;
+    border-radius: 10px;
+  }
+
+  .admin-list-title {
+    font-size: 14.5px;
+    line-height: 1.3;
+    word-break: break-word;
+  }
+
+  .admin-list-meta,
+  .admin-list-sub {
+    font-size: 12px;
+    line-height: 1.4;
+    word-break: break-word;
+  }
+
+  .admin-list-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+    gap: 8px;
+    padding-top: 9px;
+    border-top: 1px solid #ebf2ee;
+  }
+
+  .admin-list-actions .btn-admin-sm,
+  .admin-table-actions .btn-admin-sm {
+    padding: 8px 10px;
+    font-size: 12.2px;
+    text-align: center;
+    justify-content: center;
+  }
+
+  .admin-table-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  /* Letter Studio Preview on Phone */
+  .letter-preview-panel {
+    padding: 13px;
+  }
+
+  .letter-preview-box {
+    padding: 8px;
+  }
+
+  /* Mobile Toast Notification */
+  .admin-toast {
+    left: 12px;
+    right: 12px;
+    bottom: 16px;
+    text-align: center;
+    font-size: 13px;
   }
 }
 

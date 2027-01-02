@@ -96,6 +96,7 @@
     let bar = document.getElementById('adminStatusBar');
     if (!user || activePageKey === 'login') {
       if (bar) bar.remove();
+      document.body.classList.remove('has-admin-bar');
       return;
     }
     if (!bar) {
@@ -104,17 +105,18 @@
       bar.className = 'admin-status-bar';
       document.body.appendChild(bar);
     }
+    document.body.classList.add('has-admin-bar');
     const modeLabel = user.mode === 'firebase' ? 'Firebase Auto-Save' : 'Preview Lokal';
     bar.innerHTML = `
       <div class="container admin-status-inner">
         <div class="admin-status-left">
           <span class="admin-dot ${user.mode === 'firebase' ? 'is-cloud' : 'is-local'}"></span>
-          <strong>Admin:</strong>
-          <span>${esc(user.email)}</span>
+          <strong class="admin-status-label">Admin:</strong>
+          <span class="admin-status-email">${esc(user.email)}</span>
           <span class="admin-mode-badge">${modeLabel}</span>
         </div>
         <div class="admin-status-actions">
-          <button type="button" class="admin-bar-btn" id="adminBarDashboardBtn">Masuk Dashboard Admin</button>
+          <button type="button" class="admin-bar-btn" id="adminBarDashboardBtn">Dashboard Admin</button>
           <button type="button" class="admin-bar-btn is-danger" id="adminBarLogoutBtn">Keluar</button>
         </div>
       </div>
@@ -636,12 +638,12 @@
         .map(
           (r, i) => `
           <tr>
-            <td class="col-bold">${esc(r.nomor)}</td>
-            <td>${esc(r.tanggal)}</td>
-            <td>${esc(r.perihal)}</td>
-            <td><span class="soft-pill">${esc(r.jenis)}</span></td>
-            <td><span class="org-badge-koor">${esc(r.status)}</span></td>
-            <td class="col-center">
+            <td data-label="Nomor" class="col-bold">${esc(r.nomor)}</td>
+            <td data-label="Tanggal" class="col-date">${esc(r.tanggal)}</td>
+            <td data-label="Perihal" class="col-uraian">${esc(r.perihal)}</td>
+            <td data-label="Kategori"><span class="soft-pill">${esc(r.jenis)}</span></td>
+            <td data-label="Status"><span class="org-badge-koor">${esc(r.status)}</span></td>
+            <td data-label="Aksi" class="col-center">
               <div class="admin-table-actions">
                 <button type="button" class="btn-admin-sm" data-dl-arsip="${i}" title="Unduh gambar PNG">Unduh PNG</button>
                 <button type="button" class="btn-admin-sm is-danger" data-del-arsip="${i}">Hapus</button>
@@ -669,8 +671,8 @@
           </div>
           <div class="admin-btn-row"><button type="submit" class="btn-admin-primary">+ Tambah Arsip Surat</button></div>
         </form>
-        <div class="sk-table-wrap">
-          <table class="sk-table">
+        <div class="sk-table-wrap keuangan-table-wrap">
+          <table class="sk-table keuangan-table">
             <thead><tr><th>NOMOR</th><th>TANGGAL</th><th>PERIHAL</th><th>KATEGORI</th><th>STATUS</th><th class="col-center">AKSI</th></tr></thead>
             <tbody>${rows}</tbody>
           </table>
@@ -1587,6 +1589,10 @@
       `
     ).join('');
 
+    const mobileSelectOpts = ADMIN_SECTIONS.map(
+      (sec) => `<option value="${sec.id}"${sec.id === activeSection ? ' selected' : ''}>${esc(sec.label)}</option>`
+    ).join('');
+
     container.innerHTML = `
       <div class="subpage-hero admin-hero">
         <div class="container subpage-hero-inner">
@@ -1611,6 +1617,10 @@
         <div class="container admin-layout">
           <aside class="admin-sidebar" aria-label="Menu Pengelolaan Admin">
             <div class="admin-sidebar-title">Menu Pengolahan</div>
+            <div class="admin-mobile-picker">
+              <label for="adminMobileSectionSelect">Pilih Menu Pengolahan:</label>
+              <select id="adminMobileSectionSelect" aria-label="Pilih menu pengolahan admin">${mobileSelectOpts}</select>
+            </div>
             <div class="admin-sidebar-list">${sidebarNav}</div>
 
             <!-- Tombol Masuk Web Publik & Keluar di Bagian Bawah Menu -->
@@ -1634,13 +1644,21 @@
             ${renderSectionBody(activeSection, data)}
 
             <!-- Bar Aksi Bawah khusus tampilan Mobile -->
-            <div class="admin-mobile-footer-actions">
-              <button type="button" class="admin-side-action is-enter" id="adminMobileViewSiteBtn">
-                <span>Masuk Web Publik</span>
-              </button>
-              <button type="button" class="admin-side-action is-logout" id="adminMobileLogoutBtn">
-                <span>Keluar Admin</span>
-              </button>
+            <div class="admin-mobile-footer-panel">
+              <div class="admin-sidebar-account">
+                <span class="admin-dot ${isFb ? 'is-cloud' : 'is-local'}"></span>
+                <span class="admin-sidebar-email">${esc(user.email)}</span>
+              </div>
+              <div class="admin-mobile-footer-actions">
+                <button type="button" class="admin-side-action is-enter" id="adminMobileViewSiteBtn">
+                  <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 2.3 2.5 8.6a.8.8 0 0 0 .5 1.4H4.5v6.8c0 .7.5 1.2 1.2 1.2h3.1v-4.6h2.4V18h3.1c.7 0 1.2-.5 1.2-1.2V10H17a.8.8 0 0 0 .5-1.4L10 2.3Z"/></svg>
+                  <span>Web Publik</span>
+                </button>
+                <button type="button" class="admin-side-action is-logout" id="adminMobileLogoutBtn">
+                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H4.5A1.5 1.5 0 0 0 3 4.5v11A1.5 1.5 0 0 0 4.5 17H8M13 14l4-4-4-4M17 10H8"/></svg>
+                  <span>Keluar Admin</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -1665,12 +1683,27 @@
     if (mobView) mobView.addEventListener('click', doViewSite);
     if (mobLogout) mobLogout.addEventListener('click', doLogout);
 
+    const mobSelect = container.querySelector('#adminMobileSectionSelect');
+    if (mobSelect) {
+      mobSelect.addEventListener('change', () => {
+        activeSection = mobSelect.value;
+        renderAdminWorkspace(container, navigateFn);
+      });
+    }
+
     container.querySelectorAll('[data-admin-sec]').forEach((btn) => {
       btn.addEventListener('click', () => {
         activeSection = btn.dataset.adminSec;
         renderAdminWorkspace(container, navigateFn);
       });
     });
+
+    const activeNavBtn = container.querySelector('.admin-nav-btn.active');
+    if (activeNavBtn && typeof activeNavBtn.scrollIntoView === 'function') {
+      window.requestAnimationFrame(() => {
+        activeNavBtn.scrollIntoView({ behavior: 'auto', inline: 'center', block: 'nearest' });
+      });
+    }
 
     bindSectionEvents(container, navigateFn);
   }
